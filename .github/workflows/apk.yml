@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp logo.png www/logo.png
           if [ -d guide ]; then cp -r guide www/guide; fi
 
       - name: Create Android project
