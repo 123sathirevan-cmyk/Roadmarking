@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>திருவள்ளூர் ரோட் மார்க்கிங்</title>
+<meta name="claude:search" content="Tamil-language home screen for a road marking contractor in Thiruvallur. Five round road-sign style buttons sit around a roundabout: work, attendance, material, accounts and expense tracker. Tapping a button opens that section. Dark asphalt look with a yellow dashed lane ring; also known as a work tracker or site management dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg1:#34323a;--bg2:#1d1c21;--ink:#f6f2e7;--mut:#b9b3a6;--line:#f2b705;--panel:#25232a;--panel2:#2f2d35;
+  --sy:#f2b705;--sg:#1f9d62;--sb:#2a6fdb;--sbr:#8a4b22;--sr:#d32f2f;
+  --ff:"Noto Sans Tamil","Latha","Nirmala UI","Tamil Sangam MN",system-ui,sans-serif;
+  color-scheme:dark;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#27252c;--bg2:#121115;--panel:#1c1a20;--panel2:#26242b}}
+:root[data-theme="dark"]{--bg1:#27252c;--bg2:#121115;--panel:#1c1a20;--panel2:#26242b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--ff);color:var(--ink);background:none;overflow-x:hidden}
+html{background:#26324f}
+.home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px 0}
+h1{margin:0;text-align:center;font-size:1.15rem;font-weight:800;letter-spacing:.2px;padding:0 16px}
+.sub{margin:-12px 0 0;color:var(--mut);font-size:.8rem;text-align:center}
+.round{position:relative;width:min(92vw,400px);aspect-ratio:1}
+.ring{position:absolute;inset:7%;border-radius:50%;border:3px dashed var(--line);opacity:.8;animation:spin 60s linear infinite}
+.ring.o{inset:1%;border:2px solid rgba(255,255,255,.12);animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hub{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#4a5a2c,#26331a 70%);border:5px solid #d9d4c6;
+  box-shadow:0 0 0 3px #1a1a1a,inset 0 0 18px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.hub b{font-size:.78rem;font-weight:800;color:#fff}
+.hub span{font-size:.62rem;color:#d7e2b8;margin-top:2px}
+.btn{position:absolute;width:27%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;
+  border:4px solid #f4f1ea;box-shadow:0 0 0 2px #151515,0 8px 14px rgba(0,0,0,.5),inset 0 -6px 10px rgba(0,0,0,.22);
+  transition:transform .18s,box-shadow .18s;outline-offset:4px}
+.btn:active{transform:translate(-50%,-50%) scale(.92)}
+.btn:focus-visible{outline:3px solid #fff}
+@media (hover:hover){.btn:hover{transform:translate(-50%,-50%) scale(1.07)}}
+.btn i{font-style:normal;font-size:1.65rem;line-height:1}
+.btn em{font-style:normal;font-size:.74rem;font-weight:800}
+.b1{left:50%;top:15.3%;background:var(--sy);color:#1b1500}
+.b2{left:83%;top:39.3%;background:var(--sg);color:#fff}
+.b3{left:70.4%;top:78.1%;background:var(--sb);color:#fff}
+.b4{left:29.6%;top:78.1%;background:var(--sbr);color:#fff}
+.b5{left:17%;top:39.3%;background:var(--sr);color:#fff}
+.hint{color:var(--mut);font-size:.78rem;text-align:center}
+
+
+/* road background (canvas) */
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.sub,.hint{text-shadow:0 1px 6px rgba(0,0,0,.7);color:#f1ead8}
+h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}
+/* inside view */
+.view{position:fixed;inset:0;z-index:20;background:var(--panel);overflow:auto;visibility:hidden;clip-path:circle(0px at 50% 50%);
+  transition:clip-path .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.view.on{visibility:visible;transition:clip-path .45s cubic-bezier(.3,.7,.2,1),visibility 0s}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--tc,var(--sy));color:var(--tt,#1b1500)}
+.back{width:42px;height:42px;border-radius:50%;border:3px solid currentColor;background:transparent;color:inherit;font:800 1.2rem var(--ff);cursor:pointer;flex:none}
+.top h2{margin:0;font-size:1.2rem;font-weight:800}
+.top i{font-style:normal;font-size:1.6rem}
+.in{padding:16px;max-width:520px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel2);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:3px solid var(--tc,var(--sy))}
+.stat b{font-size:1.4rem;font-weight:800}
+.stat span{font-size:.68rem;color:var(--mut);padding:0 6px}
+.empty{margin-top:18px;background:var(--panel2);border-radius:20px;padding:22px 16px;text-align:center}
+.empty p{margin:0 0 14px;color:var(--mut);font-size:.92rem}
+.add{border:0;border-radius:30px;padding:13px 26px;font:800 .95rem var(--ff);background:var(--tc,var(--sy));color:var(--tt,#1b1500);cursor:pointer}
+
+
+/* work module */
+.wk .card{background:var(--panel2);border-radius:20px;padding:14px;margin-bottom:14px;max-width:none;border:0;box-shadow:none;text-align:left}
+.wk input,.wk select,.wk textarea{width:100%;font:500 .95rem var(--ff);color:var(--ink);background:var(--panel);border:1.5px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.wk textarea{resize:vertical}
+.r3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:start}
+.r3 b{padding-top:13px;color:var(--mut)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:1.9rem;font-weight:800;color:var(--sy)}
+.mut{color:var(--mut);font-size:.85rem}
+.dh{margin:16px 4px 8px;color:var(--mut)}
+.it{display:flex;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:18px;padding:14px;margin-bottom:10px}
+.it .m{font-size:1.25rem}
+.ac{display:flex;flex-direction:column;gap:6px}
+.gh{background:transparent;border:1.5px solid rgba(255,255,255,.22);color:var(--ink);border-radius:12px;padding:9px 14px;font:600 .85rem var(--ff);cursor:pointer;width:100%}
+.wk .add{width:100%;border-radius:16px;margin-bottom:8px}
+.wk h4{margin:0 0 10px;font-size:1rem}
+.wk details{margin-bottom:10px}.wk summary{color:var(--mut);margin-bottom:10px;cursor:pointer}
+.msg{min-height:1.2em;color:var(--sy);font-size:.85rem;margin-top:6px}
+/* welcome */
+.wel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.wel[hidden]{display:none}
+.card{width:100%;max-width:340px;background:var(--panel);border-radius:26px;overflow:hidden;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);border:2px solid #d9a233}
+.card svg{display:block;width:100%}
+.card h3{margin:14px 14px 4px;font-size:1.05rem;font-weight:800}
+.card p{margin:0 14px 14px;color:var(--mut);font-size:.82rem}
+.go{margin:0 16px 18px;width:calc(100% - 32px);border:0;border-radius:30px;padding:14px;font:800 1rem var(--ff);background:var(--sy);color:#1b1500;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}.view,.view.on,.btn{transition:none}}
+.lg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:45;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;border-radius:20px;padding:6px 14px;font:800 .8rem var(--ff);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tabs button{border:2px solid rgba(255,255,255,.2);background:var(--panel2);color:var(--ink);border-radius:14px;padding:11px 4px;font:800 .82rem var(--ff);cursor:pointer}
+.tabs button.on{background:var(--tc);color:var(--tt);border-color:var(--tc)}
+.r3b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gh.sel{background:var(--tc);color:var(--tt);border-color:var(--tc)}
+.hub{text-decoration:none;color:inherit;cursor:pointer}
+.gc{background:var(--panel2);border-radius:18px;padding:2px 14px;margin-bottom:10px}.gc summary{padding:13px 0;font-weight:800;cursor:pointer}.gc ul{margin:0 0 8px;padding-left:18px}.gc li{margin-bottom:7px;font-size:.92rem;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{border:1.5px solid rgba(255,255,255,.22);background:var(--panel2);color:var(--ink);border-radius:20px;padding:7px 12px;font:700 .8rem var(--ff);cursor:pointer}
+.src{color:var(--mut);font-size:.76rem;margin:2px 0 8px}a.gl{display:block;text-align:center;text-decoration:none;color:var(--ink);border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:10px;font:600 .85rem var(--ff);margin-bottom:10px}
+.sr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}.sr:first-of-type{border-top:0}.sr .rt{text-align:right}.sr b{font-size:1rem}
+.addic{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f4f1ea;background:var(--tc);color:var(--tt);font:800 1.7rem/1 var(--ff);cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<button class="lg" id="lg" aria-label="Language"></button>
+<canvas id="bgc" aria-hidden="true"></canvas>
+<main class="home">
+  <h1>திருவள்ளூர் ரோட் மார்க்கிங் ஒர்க்கர்ஸ்</h1>
+  <p class="sub">ஒரு வட்டத்தில் எல்லா வேலையும்</p>
+  <nav class="round" aria-label="முதன்மை பட்டியல்">
+    <div class="ring o"></div><div class="ring"></div>
+    <a class="hub" href="#guide"><b>📘 வழிகாட்டி</b><span>IRC Guideline</span></a>
+    <a class="btn b1" href="#work"><i>🚧</i><em>வேலை</em></a>
+    <a class="btn b2" href="#attendance"><i>🧑‍🔧</i><em>வருகை</em></a>
+    <a class="btn b3" href="#material"><i>🛢️</i><em>மெட்டீரியல்</em></a>
+    <a class="btn b4" href="#account"><i>💰</i><em>கணக்கு</em></a>
+    <a class="btn b5" href="#expense"><i>🧾</i><em>செலவு</em></a>
+  </nav>
+  <div class="hint">ஒரு பட்டனை தொட்டால் உள்ளே போகும்</div>
+</main>
+
+<section class="view" id="view" aria-live="polite"></section>
+
+<div class="wel" id="wel" role="dialog" aria-modal="true" aria-label="வரவேற்பு">
+  <div class="card">
+    <svg viewBox="0 0 340 170" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f55"/><stop offset=".55" stop-color="#c8704a"/><stop offset="1" stop-color="#f6b66e"/></linearGradient></defs>
+      <rect width="340" height="170" fill="url(#g)"/>
+      <circle cx="170" cy="112" r="46" fill="#ffd58a" opacity=".55"/>
+      <g fill="#2a140a">
+        <rect x="140" y="118" width="60" height="36"/><rect x="146" y="102" width="48" height="16"/><rect x="152" y="88" width="36" height="14"/>
+        <rect x="157" y="76" width="26" height="12"/><rect x="161" y="66" width="18" height="10"/>
+        <path d="M159 66q11-14 22 0z"/><rect x="164" y="48" width="2" height="8"/><rect x="169" y="44" width="2" height="12"/><rect x="174" y="48" width="2" height="8"/>
+        <rect x="0" y="146" width="340" height="24"/>
+      </g>
+      <path d="M163 154v-16q7-9 14 0v16z" fill="#f6b66e" opacity=".8"/>
+      <path d="M0 160h340" stroke="#f2b705" stroke-width="2" stroke-dasharray="14 10"/>
+    </svg>
+    <h3>வணக்கம்! வரவேற்கிறோம்</h3>
+    <p>திருவள்ளூர் ரோட் மார்க்கிங் ஒர்க்கர்ஸ்</p>
+    <button class="go" id="go">தொடங்கு ▶</button>
+  </div>
+</div>
+
+<script>
+/* Android app (Capacitor): save PDF to cache and open the share sheet; does nothing in a normal browser */
+(function(){var SH={savePdf:async function(fn,b64){try{var C=window.Capacitor,P=C.Plugins,r=await P.Filesystem.writeFile({path:fn,data:b64,directory:"CACHE"});await P.Share.share({title:fn,url:r.uri,dialogTitle:"PDF"})}catch(e){try{console.log(e)}catch(z){}}}};
+try{Object.defineProperty(window,"AndroidApp",{configurable:true,get:function(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?SH:undefined}})}catch(e){}})();
+</script>
+<script>
+(function(){
+  var S={
+    guide:{t:"வழிகாட்டி",i:"📘",c:"#6a4bc4",k:"#ffffff",s:[],e:"",b:""},
+    work:{t:"வேலை",i:"🚧",c:"#f2b705",k:"#1b1500",s:[["இன்று","0"],["இந்த மாதம்","0"],["மொத்த மீட்டர்","0"]],e:"இன்னும் வேலை பதிவு இல்லை",b:"புதிய வேலை சேர்"},
+    attendance:{t:"வருகை",i:"🧑‍🔧",c:"#1f9d62",k:"#ffffff",s:[["இன்று வந்தவர்","0"],["வராதவர்","0"],["மொத்த ஆட்கள்","0"]],e:"இன்று வருகை பதிவு இல்லை",b:"வருகை பதிவு செய்"},
+    material:{t:"மெட்டீரியல்",i:"🛢️",c:"#2a6fdb",k:"#ffffff",s:[["பெயிண்ட்","0"],["பீட்ஸ்","0"],["மற்றவை","0"]],e:"மெட்டீரியல் இருப்பு பதிவு இல்லை",b:"மெட்டீரியல் சேர்"},
+    account:{t:"கணக்கு",i:"💰",c:"#8a4b22",k:"#ffffff",s:[["வரவு","₹0"],["செலவு","₹0"],["மீதி","₹0"]],e:"இன்னும் கணக்கு பதிவு இல்லை",b:"வரவு சேர்"},
+    expense:{t:"செலவு டிராக்கர்",i:"🧾",c:"#d32f2f",k:"#ffffff",s:[["இன்று","₹0"],["இந்த வாரம்","₹0"],["இந்த மாதம்","₹0"]],e:"இன்னும் செலவு பதிவு இல்லை",b:"செலவு சேர்"}
+  };
+
+  var WK="rm_work_v1",WC="rm_cfg_v1",WT=["Centre Line","Edge Line","Chevron / Gore","Zebra Crossing","Stop Line","Arrow / Text","Studs","Speed Breaker","Diamond Mark","Others"],SD=["Left side","Right side","Middle","Both sides"],ED=null,DL=null;
+  function ld(k,d){try{var x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}}
+  function sv(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}
+  var WL=ld(WK,[]),CF=ld(WC,{});
+  var DLP=null;try{if(window.claude&&claude.use)DLP=claude.use("downloads").then(function(d){DL=d},function(){})}catch(e){}
+  async function getDL(){if(!DL&&DLP){try{await DLP}catch(e){}}return DL}
+  function g(i){return document.getElementById(i)}
+  function n2(x){return Math.round(x*100)/100}
+  function es(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function td(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+  function fm(d){return String(d).split("-").reverse().join("-")}
+
+  var EN={"திருவள்ளூர் ரோட் மார்க்கிங் ஒர்க்கர்ஸ்":"Thiruvallur Road Marking Workers","ஒரு வட்டத்தில் எல்லா வேலையும்":"All work in one circle","ரோட் மார்க்கிங்":"Road Marking","ஒர்க்கர்ஸ்":"Workers","வேலை":"Work","வழிகாட்டி":"Guideline","📘 வழிகாட்டி":"📘 Guideline","வருகை":"Attendance","மெட்டீரியல்":"Material","கணக்கு":"Account","செலவு":"Expense","செலவு டிராக்கர்":"Expense Tracker","ஒரு பட்டனை தொட்டால் உள்ளே போகும்":"Tap a button to go inside","வணக்கம்! வரவேற்கிறோம்":"Welcome!","தொடங்கு ▶":"Start ▶","இன்று":"Today","இந்த மாதம்":"This month","இந்த வாரம்":"This week","மொத்த மீட்டர்":"Total meters","பெயிண்ட்":"Paint","பீட்ஸ்":"Studs","மற்றவை":"Others","வரவு":"Income","மீதி":"Balance","இன்னும் வேலை பதிவு இல்லை":"No work entries yet","புதிய வேலை சேர்":"Add new work","மெட்டீரியல் இருப்பு பதிவு இல்லை":"No material stock yet","மெட்டீரியல் சேர்":"Add material","இன்னும் கணக்கு பதிவு இல்லை":"No account entries yet","வரவு சேர்":"Add income","இன்னும் செலவு பதிவு இல்லை":"No expenses yet","செலவு சேர்":"Add expense"};
+  var LG=ld("rm_lang","ta");
+  function X(t){return LG==="en"&&EN[t]?EN[t]:t}
+  function L(a,b){return LG==="en"?b:a}
+  function applyLang(){document.documentElement.lang=LG==="en"?"en":"ta";
+    document.querySelectorAll(".home h1,.sub,.hub b,.hub span,.btn em,.hint,#wel h3,#wel p,#go").forEach(function(e){if(!e.dataset.ta)e.dataset.ta=e.textContent;e.textContent=X(e.dataset.ta)});
+    g("lg").textContent=LG==="en"?"தமிழ்":"EN";var n=location.hash.slice(1);if(S[n])draw(n)}
+  /* staff attendance + salary + account closing */
+  var AK="rm_staff_v1",ST=ld(AK,[]),AT="att",AD=null;
+  function m(x){return "₹"+Math.round(x*100)/100}
+  function cal(s){var d=0,a=0,k;for(k in s.at)d+=s.at[k];s.ad.forEach(function(x){a+=x.a});return{d:d,g:d*s.w,a:a,n:d*s.w-a}}
+  function sa(){sv(AK,ST)}
+  function byId(id){return ST.filter(function(x){return x.id==id})[0]}
+  function sure(b,t){if(b.dataset.s)return true;b.dataset.s=1;var o=b.textContent;b.textContent=t;setTimeout(function(){if(b.isConnected){delete b.dataset.s;b.textContent=o}},3000);return false}
+  function atDraw(){
+    var sy=v.scrollTop,tot=0;ST.forEach(function(s){var c=cal(s);if(c.n>0)tot+=c.n});
+    var tb=[["att","📅",L("வருகை","Attendance")],["staff","👥",L("ஸ்டாஃப்","Staff")],["his","📜",L("ஹிஸ்ட்ரி","History")]];
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🧑‍🔧</i><h2>'+X("வருகை")+'</h2></div><div class="in wk"><div class="card"><div class="mut">'+L("மொத்தம் கொடுக்க வேண்டிய சம்பளம்","Total salary to pay")+'</div><div class="big">'+m(tot)+'</div></div>'+
+    '<div class="tabs">'+tb.map(function(t){return '<button data-t="'+t[0]+'"'+(AT===t[0]?' class="on"':'')+'>'+t[1]+' '+t[2]+'</button>'}).join("")+'</div><div id="ab">'+(AT==="staff"?abStaff():AT==="att"?abAtt():abHis())+'</div></div>';
+    g("bk").onclick=function(){location.hash=""};
+    v.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button");if(b){AT=b.dataset.t;atDraw()}};
+    var dt=g("at_d");if(dt)dt.oninput=function(){AD=this.value;atDraw()};
+    g("ab").onclick=abClick;v.scrollTop=sy}
+
+  /* staff PDFs: one person / all staff */
+  function rs(x){return "Rs "+Math.round(x*100)/100}
+  function tpCv(P,rows,pg,np){
+    var S2=2,cv=document.createElement("canvas");cv.width=1122*S2;cv.height=794*S2;var c=cv.getContext("2d");c.scale(S2,S2);c.fillStyle="#fff";c.fillRect(0,0,1122,794);c.fillStyle="#000";c.strokeStyle="#000";
+    var F='"Noto Sans Tamil",system-ui,sans-serif';
+    function tx(t,x,y,a,sz,mw){sz=sz||15;t=String(t==null?"":t);c.font="700 "+sz+"px "+F;while(mw&&c.measureText(t).width>mw&&sz>8){sz--;c.font="700 "+sz+"px "+F}c.textAlign=a||"left";c.textBaseline="middle";c.fillText(t,x,y)}
+    c.lineWidth=2.5;c.strokeRect(28,28,1066,738);c.lineWidth=1.5;
+    tx(P.title,561,52,"center",21,1000);tx(P.sub,38,84,"left",15,1040);
+    var X=[28];P.cols.forEach(function(k){X.push(X[X.length-1]+k[1])});var y=104,RH=28;
+    function row(vals,yy,bold){vals.forEach(function(t,j){c.strokeRect(X[j],yy,X[j+1]-X[j],RH);var l=P.cols[j][2]==="l";tx(t,l?X[j]+8:(X[j]+X[j+1])/2,yy+RH/2,l?"left":"center",bold?16:15,X[j+1]-X[j]-14)})}
+    c.fillStyle="#e9e9e9";c.fillRect(28,y,1066,RH);c.fillStyle="#000";row(P.cols.map(function(k){return k[0]}),y,1);y+=RH;
+    rows.forEach(function(r){row(r,y);y+=RH});
+    if(pg===np-1)P.foot.forEach(function(fo){var l=X.length-2;c.strokeRect(X[0],y,X[l]-X[0],RH);c.strokeRect(X[l],y,X[l+1]-X[l],RH);tx(fo[0],X[l]-12,y+RH/2,"right",16);tx(fo[1],(X[l]+X[l+1])/2,y+RH/2,"center",16,X[l+1]-X[l]-14);y+=RH});
+    tx("Page "+(pg+1)+" / "+np+"  ·  "+fm(td()),1086,750,"right",12);return cv}
+  async function stPdf(sid,b){
+    if(b.dataset.b)return;b.dataset.b=1;var t0=b.textContent;b.textContent="…";
+    try{
+      try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+      var P,R=[],i=0,one=sid?byId(sid):null;
+      if(one){var c=cal(one),ds=Object.keys(one.at).sort();
+        var E=[];ds.forEach(function(d){var q=one.at[d];E.push([d,q===1?"Full day":q===.5?"Half day":"Absent",rs(q*one.w)])});
+        one.ad.forEach(function(x){E.push([x.d,"Advance","- "+rs(x.a)])});
+        E.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});E.forEach(function(e){R.push([++i,fm(e[0]),e[1],e[2]])});
+        P={title:"STAFF ACCOUNT - "+one.n,sub:"Daily wage : "+rs(one.w)+(one.mb?"     Mobile : "+one.mb:"")+"     Open account (not yet closed)",cols:[["No",60],["Date",200],["Details",400,"l"],["Amount",406]],
+          foot:[["Days worked : "+c.d+"   |   Gross",rs(c.g)],["Advance taken",rs(c.a)],[c.n>=0?"NET TO PAY":"ADVANCE BALANCE",rs(Math.abs(c.n))]]}}
+      else{var tg=0,ta=0,tn=0;
+        ST.forEach(function(z){var c=cal(z);tg+=c.g;ta+=c.a;if(c.n>0)tn+=c.n;R.push([++i,z.n,z.mb||"-",rs(z.w),c.d,rs(c.g),rs(c.a),(c.n>=0?"":"Adv bal ")+rs(Math.abs(c.n))])});
+        P={title:"STAFF ACCOUNT - ALL STAFF",sub:"Open accounts as on "+fm(td()),cols:[["No",50],["Name",240,"l"],["Mobile",130],["Daily wage",110],["Days",80],["Gross",130],["Advance",130],["Net to pay",196]],
+          foot:[["TOTAL GROSS",rs(tg)],["TOTAL ADVANCE",rs(ta)],["TOTAL TO PAY",rs(tn)]]}}
+      if(!R.length)throw {code:"empty"};
+      var np=Math.max(1,Math.ceil(R.length/16)),js=[],cv;
+      for(var p=0;p<np;p++){cv=tpCv(P,R.slice(p*16,p*16+16),p,np);var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+      var pdf=pdfBlob(js,cv.width,cv.height),fn=(one?"staff-":"all-staff-")+td()+".pdf";
+      if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=rej;fr.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed")}
+      else if(await getDL()){await DL.save({filename:fn,data:pdf})}
+      else throw {code:"nodl"};
+      msg("pm","PDF ✓")
+    }catch(er){msg("pm",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":er&&er.code==="empty"?L("PDF-க்கு எதுவும் இல்ல","Nothing to put in the PDF"):"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}
+    delete b.dataset.b;b.textContent=t0}
+  function abStaff(){
+    return ST.length?ST.map(function(s){var c=cal(s);
+      return '<div class="card"><div class="mut"><b>'+es(s.n)+'</b> · '+m(s.w)+L("/நாள்","/day")+(s.mb?' · 📱 '+es(s.mb):'')+'</div><div class="big">'+m(Math.abs(c.n))+'</div><div class="mut">'+(c.n>=0?L("கொடுக்க வேண்டியது","To pay"):L("அட்வான்ஸ் மீதம்","Advance balance"))+'</div>'+
+      '<div class="mut" style="margin:6px 0">'+c.d+L(" நாள் = "," days = ")+m(c.g)+' · '+L("அட்வான்ஸ் ","Advance ")+m(c.a)+'</div>'+(s.ad.length?'<div class="mut" style="margin-bottom:8px">'+s.ad.map(function(x){return fm(x.d)+" "+m(x.a)}).join(" · ")+'</div>':'')+
+      '<button class="add" data-c="'+s.id+'">'+L("அக்கௌண்ட் க்ளோஸ்","Close account")+'</button><button class="gh" data-x="'+s.id+'">'+L("நீக்கு","Delete")+'</button></div>'}).join(""):'<div class="empty"><p>'+L("முதல்ல வருகை டேப்ல ஸ்டாஃப் சேருங்க","Add staff in the Attendance tab first")+'</p></div>'}
+  function abAtt(){
+    var d=AD||td(),w=ST.filter(function(s){var c=cal(s);return c.d>0||c.a>0});
+    var h='<div class="card"><h4>👷 '+L("வேலை செஞ்சவங்க","Who worked")+'</h4>'+(w.length?w.map(function(s){var c=cal(s);
+      return '<div class="sr"><div><b>'+es(s.n)+'</b><div class="mut">'+c.d+L(" நாள்"," days")+(s.mb?' · 📱 '+es(s.mb):'')+'</div></div><div class="rt"><b style="color:'+(c.n<0?'#ff8a80':'var(--sy)')+'">'+(c.n<0?"-":"")+m(Math.abs(c.n))+'</b><div class="mut">'+L("சம்பளம் ","Salary ")+m(c.g)+'</div><div class="mut">'+L("அட்வான்ஸ் ","Advance ")+m(c.a)+'</div></div></div>'}).join(""):'<div class="mut">'+L("இன்னும் யாரும் வேலை செய்யல","No one has worked yet")+'</div>')+'</div>';
+    h+='<div class="card"><details'+(ST.length?'':' open')+' style="margin:0"><summary style="margin:0;color:var(--ink);font-weight:800">➕ '+L("ஸ்டாஃப் சேர்","Add staff")+'</summary><div style="margin-top:12px"><input id="sn" placeholder="'+L("பெயர்","Name")+'"><input id="smo" placeholder="'+L("மொபைல் நம்பர்","Mobile number")+'" inputmode="tel" maxlength="10"><input id="sw" placeholder="'+L("தினசரி சம்பளம் ₹","Daily wage ₹")+'" inputmode="decimal"><input id="sa" placeholder="'+L("அட்வான்ஸ் ₹ (இருந்தால்)","Advance ₹ (if any)")+'" inputmode="decimal"><button class="add" id="sb">'+L("ஸ்டாஃப் சேர்","Add staff")+'</button><div class="msg" id="sm"></div></div></details></div>';
+    h+='<div class="card"><input type="date" id="at_d" value="'+d+'" style="margin:0"></div>';
+    h+=ST.length?ST.map(function(s){var x=s.at[d],adv=0,q=function(k){return x===k?" sel":""};s.ad.forEach(function(z){if(z.d===d)adv+=z.a});
+      return '<div class="card"><b>'+es(s.n)+'</b> <span class="mut">'+(x===1?"✔ "+L("முழு நாள்","Full day"):x===.5?"½ "+L("அரை நாள்","Half day"):x===0?"✖ "+L("வரல","Absent"):L("பதிவு இல்லை","Not marked"))+'</span>'+(adv>0?'<div class="mut">'+L("அட்வான்ஸ் ","Advance ")+fm(d)+' : '+m(adv)+'</div>':'')+
+      '<div class="r3b"><button class="gh'+q(1)+'" data-p="'+s.id+'|1">✔ '+L("முழு","Full")+'</button><button class="gh'+q(.5)+'" data-p="'+s.id+'|.5">½ '+L("அரை","Half")+'</button><button class="gh'+q(0)+'" data-p="'+s.id+'|0">✖ '+L("வரல","Absent")+'</button></div>'+
+      '<div class="r2" style="margin-top:10px"><input id="ad'+s.id+'" placeholder="'+L("அட்வான்ஸ் ₹","Advance ₹")+'" inputmode="decimal" style="margin:0"><button class="gh" data-a="'+s.id+'">+ '+L("அட்வான்ஸ்","Advance")+'</button></div><button class="gh" data-c="'+s.id+'" style="margin-top:10px">💰 '+L("சம்பளம் கொடுத்து க்ளோஸ்","Pay & close account")+'</button></div>'}).join(""):'<div class="empty"><p>'+L("மேல ஸ்டாஃப் சேருங்க","Add staff above first")+'</p></div>';
+    h+='<div class="card"><h4>📄 PDF</h4><button class="add" id="pa">'+L("ஒட்டுமொத்த ஸ்டாஃப் PDF","All staff PDF")+'</button><select id="pps">'+ST.map(function(s){return '<option value="'+s.id+'">'+es(s.n)+'</option>'}).join("")+'</select><button class="gh" id="pone">📄 '+L("தனிநபர் PDF","Single person PDF")+'</button><div class="msg" id="pm"></div></div>';
+    return h}
+  function hsLines(r){var E=[];Object.keys(r.at||{}).forEach(function(d){var q=r.at[d];E.push([d,q===1?L("முழு நாள்","Full day"):q===.5?L("அரை நாள்","Half day"):L("வரல","Absent"),m(q*(r.w||0))])});
+    (r.ad||[]).forEach(function(x){E.push([x.d,L("அட்வான்ஸ்","Advance"),"- "+m(x.a)])});
+    E.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});return E}
+  function abHis(){
+    var a=[];ST.forEach(function(s){(s.h||[]).forEach(function(r){a.push(r)})});a.sort(function(x,y){return y.id-x.id});
+    return a.length?a.map(function(r){var E=hsLines(r);
+      return '<div class="card"><b>'+es(r.nm)+'</b> <span class="mut">'+fm(r.f)+' → '+fm(r.t)+'</span><div class="big">'+m(Math.abs(r.n))+'</div><div class="mut">'+(r.n>=0?L("கொடுத்தது","Paid"):L("அட்வான்ஸ் அடுத்ததுக்கு","Advance carried forward"))+'</div><div class="mut">'+r.d+L(" நாள் = "," days = ")+m(r.g)+' · '+L("அட்வான்ஸ் ","Advance ")+m(r.a)+' · '+L("க்ளோஸ் ","Closed ")+fm(r.cl)+'</div>'+
+      (E.length?'<details style="margin:10px 0 0"><summary style="margin:0;color:var(--ink);font-weight:700">📋 '+L("எந்தெந்த நாள் வேலை","Day-wise details")+'</summary>'+E.map(function(e){return '<div class="sr"><div>'+fm(e[0])+'</div><div class="rt"><b>'+e[1]+'</b> <span class="mut">'+e[2]+'</span></div></div>'}).join("")+'</details>':'')+
+      '<button class="gh" data-hp="'+r.id+'" style="margin-top:10px">📄 PDF</button><div class="msg" id="hm'+r.id+'"></div></div>'}).join(""):'<div class="empty"><p>'+L("க்ளோஸ் பண்ண கணக்கு இன்னும் இல்ல","No closed accounts yet")+'</p></div>'}
+  async function hsPdf(rid,b){
+    if(b.dataset.b)return;b.dataset.b=1;var t0=b.textContent,mid="hm"+rid;b.textContent="…";
+    try{
+      try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+      var r=null;ST.forEach(function(s){(s.h||[]).forEach(function(z){if(z.id==rid)r=z})});
+      if(!r)throw {code:"empty"};
+      var E=[];Object.keys(r.at||{}).forEach(function(d){var q=r.at[d];E.push([d,q===1?"Full day":q===.5?"Half day":"Absent",rs(q*(r.w||0))])});
+      (r.ad||[]).forEach(function(x){E.push([x.d,"Advance","- "+rs(x.a)])});
+      E.sort(function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:0});
+      var R=E.map(function(e,i){return [i+1,fm(e[0]),e[1],e[2]]});
+      if(!R.length)R.push([1,fm(r.f)+" to "+fm(r.t),"Days worked : "+r.d,rs(r.g)]);
+      var P={title:"STAFF ACCOUNT - "+r.nm+" (CLOSED)",sub:"Period : "+fm(r.f)+" to "+fm(r.t)+"     Daily wage : "+rs(r.w||0)+"     Closed on : "+fm(r.cl),cols:[["No",60],["Date",200],["Details",400,"l"],["Amount",406]],
+        foot:[["Days worked : "+r.d+"   |   Gross",rs(r.g)],["Advance taken",rs(r.a)],[r.n>=0?"PAID":"ADVANCE CARRIED FORWARD",rs(Math.abs(r.n))]]};
+      var np=Math.max(1,Math.ceil(R.length/16)),js=[],cv;
+      for(var p=0;p<np;p++){cv=tpCv(P,R.slice(p*16,p*16+16),p,np);var bl=await new Promise(function(q){cv.toBlob(q,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+      var pdf=pdfBlob(js,cv.width,cv.height),fn="closed-account-"+r.cl+"-"+String(rid).slice(-4)+".pdf";
+      if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=rej;fr.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed")}
+      else if(await getDL()){await DL.save({filename:fn,data:pdf})}
+      else throw {code:"nodl"};
+      msg(mid,"PDF ✓")
+    }catch(er){msg(mid,er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}
+    delete b.dataset.b;b.textContent=t0}
+  function abClick(e){var b=e.target.closest("button");if(!b)return;var s;
+    if(b.dataset.hp){hsPdf(b.dataset.hp,b);return}
+    if(b.id==="pa"){stPdf(null,b);return}
+    if(b.id==="pone"){stPdf(g("pps").value,b);return}
+    if(b.id==="sb"){var n=g("sn").value.trim(),w=+g("sw").value,a=+g("sa").value,mo=g("smo").value.trim();if(!n||!(w>0)){msg("sm",L("பெயரும் தினசரி சம்பளமும் போடுங்க","Enter name and daily wage"));return}
+      if(mo&&!/^\d{10}$/.test(mo)){msg("sm",L("மொபைல் நம்பர் 10 இலக்கம் இருக்கணும்","Mobile must be 10 digits"));return}
+      s={id:Date.now(),n:n,w:w,mb:mo,ad:[],at:{},h:[]};if(a>0)s.ad.push({d:AD||td(),a:a});ST.push(s);sa();atDraw()}
+    else if(b.dataset.a){s=byId(b.dataset.a);var x=+g("ad"+s.id).value;if(s&&x>0){s.ad.push({d:AD||td(),a:x});sa();atDraw()}}
+    else if(b.dataset.p){var p=b.dataset.p.split("|");s=byId(p[0]);if(s){s.at[AD||td()]=+p[1];sa();atDraw()}}
+    else if(b.dataset.c){s=byId(b.dataset.c);var c=cal(s);if(!c.d&&!c.a)return;if(!sure(b,L("உறுதியா?","Sure?")))return;
+      var ds=Object.keys(s.at).sort();s.h=s.h||[];s.h.push({id:Date.now(),nm:s.n,f:ds[0]||td(),t:ds[ds.length-1]||td(),d:c.d,g:c.g,a:c.a,n:c.n,w:s.w,at:JSON.parse(JSON.stringify(s.at)),ad:JSON.parse(JSON.stringify(s.ad)),cl:td()});
+      s.at={};s.ad=c.n<0?[{d:td(),a:-c.n}]:[];sa();atDraw()}
+    else if(b.dataset.x){if(!sure(b,L("உறுதியா?","Sure?")))return;ST=ST.filter(function(z){return z.id!=b.dataset.x});sa();atDraw()}}
+  /* expense tracker: cash in hand, category expenses, own PDF (separate from every other section) */
+  var XPK="rm_exp_v1",XP=ld(XPK,{cash:[],ex:[]}),XSel=null;
+  XP.cash=XP.cash||[];XP.ex=XP.ex||[];
+  var XCfg=[["cyl","🔥","சிலிண்டர்","Cylinder"],["food","🍛","சாப்பாடு","Food"],["tea","☕","டீ","Tea"],["boil","🛢️","பாய்லர் டீசல்","Boiler diesel"],["veh","⛽","வண்டி டீசல்","Vehicle diesel"],["water","💧","தண்ணீர் கேன்","Water can"],["misc","🧾","இதர செலவு","Others"]];
+  function xsv(){sv(XPK,XP)}
+  function xcat(k){return XCfg.filter(function(c){return c[0]===k})[0]||[k,"🧾",k,k]}
+  function xsum(a){var t=0;a.forEach(function(x){t+=+x.a||0});return n2(t)}
+  function xWk(){var p=td().split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function xpDraw(){
+    var sy=v.scrollTop,tc=xsum(XP.cash),te=xsum(XP.ex),bal=n2(tc-te),t=td(),wk=xWk(),mo=t.slice(0,7),a1=0,a2=0,a3=0,cat={};
+    XP.ex.forEach(function(x){if(x.d===t)a1+=x.a;if(x.d>=wk&&x.d<=t)a2+=x.a;if(x.d.slice(0,7)===mo)a3+=x.a;cat[x.c]=(cat[x.c]||0)+x.a});
+    var h='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🧾</i><h2>'+X("செலவு டிராக்கர்")+'</h2></div><div class="in wk" id="xpb">'+
+      '<div class="card"><div class="mut">💵 '+L("கையில் இருப்பு","Cash in hand")+'</div><div class="big" style="color:'+(bal<0?'#ff8a80':'var(--sy)')+'">'+ri(bal)+'</div><div class="mut">'+L("சேர்த்தது ","Added ")+ri(tc)+' · '+L("செலவு ","Spent ")+ri(te)+'</div>'+
+      '<div class="r3b" style="text-align:center;margin-top:12px"><div><div class="mut">'+L("இன்று","Today")+'</div><b>'+ri(a1)+'</b></div><div><div class="mut">'+L("இந்த வாரம்","This week")+'</div><b>'+ri(a2)+'</b></div><div><div class="mut">'+L("இந்த மாதம்","This month")+'</div><b>'+ri(a3)+'</b></div></div></div>'+
+      '<div class="card"><details'+(XP.cash.length?'':' open')+' style="margin:0"><summary style="margin:0;color:var(--ink);font-weight:800">💵 '+L("கையில் பணம் சேர்","Add cash in hand")+'</summary><div style="margin-top:12px"><input type="date" id="xcd" value="'+td()+'"><input id="xca" placeholder="'+L("தொகை ₹ (உதா: 5000)","Amount ₹ (e.g. 5000)")+'" inputmode="decimal"><input id="xcn" placeholder="'+L("குறிப்பு (யார் கொடுத்தாங்க)","Note (who gave)")+'"><button class="add" id="xcb">'+L("பணம் சேர்","Add cash")+'</button><div class="msg" id="xcm"></div></div></details></div>'+
+      '<div class="card"><h4>'+L("செலவு சேர் — ஒன்றை தொடுங்க","Add expense — tap one")+'</h4><div class="r3b" style="margin-top:0">'+XCfg.map(function(c){return '<button class="gh'+(XSel===c[0]?' sel':'')+'" data-k="'+c[0]+'" style="padding:12px 4px;line-height:1.3"><div style="font-size:1.5rem">'+c[1]+'</div>'+L(c[2],c[3])+'</button>'}).join("")+'</div>';
+    if(XSel){var c=xcat(XSel);h+='<div style="margin-top:14px"><div class="mut" style="margin-bottom:8px">'+c[1]+' <b>'+L(c[2],c[3])+'</b></div><input type="date" id="xd" value="'+td()+'"><input id="xa" placeholder="'+L("தொகை ₹","Amount ₹")+'" inputmode="decimal"><input id="xn" placeholder="'+(XSel==="misc"?L("என்ன செலவு?","What for?"):L("குறிப்பு (விருப்பம்)","Note (optional)"))+'"><button class="add" id="xab">'+L("செலவு சேர்","Add expense")+'</button><div class="msg" id="xm"></div></div>'}
+    h+='</div>';
+    var ck=Object.keys(cat);
+    if(ck.length)h+='<div class="card"><h4>📊 '+L("வகை வாரியா","By category")+'</h4>'+ck.sort(function(a,b){return cat[b]-cat[a]}).map(function(k){var c=xcat(k);return '<div class="sr"><div>'+c[1]+' '+L(c[2],c[3])+'</div><div class="rt"><b>'+ri(cat[k])+'</b></div></div>'}).join("")+'</div>';
+    var gr={};XP.cash.forEach(function(x){(gr[x.d]=gr[x.d]||[]).push(["c",x])});XP.ex.forEach(function(x){(gr[x.d]=gr[x.d]||[]).push(["e",x])});
+    Object.keys(gr).sort().reverse().forEach(function(d){var s=0;gr[d].forEach(function(e){if(e[0]==="e")s+=e[1].a});
+      h+='<div class="dh"><b>'+fm(d)+'</b> · '+L("செலவு ","Spent ")+ri(s)+'</div><div class="card">'+gr[d].sort(function(a,b){return b[1].id-a[1].id}).map(function(e){var x=e[1];
+        if(e[0]==="c")return '<div class="sr"><div>💵 '+L("கையில் சேர்த்தது","Cash added")+(x.nt?'<div class="mut">'+es(x.nt)+'</div>':'')+'</div><div class="rt"><b style="color:#7be0a6">+ '+ri(x.a)+'</b><div><button class="gh" style="width:auto;padding:5px 10px;margin-top:4px" data-dx="c|'+x.id+'">✕</button></div></div></div>';
+        var c=xcat(x.c);return '<div class="sr"><div>'+c[1]+' '+L(c[2],c[3])+(x.nt?'<div class="mut">'+es(x.nt)+'</div>':'')+'</div><div class="rt"><b>'+ri(x.a)+'</b><div><button class="gh" style="width:auto;padding:5px 10px;margin-top:4px" data-dx="e|'+x.id+'">✕</button></div></div></div>'}).join("")+'</div>'});
+    h+='<div class="card"><h4>📄 PDF</h4><div class="mut" style="margin-bottom:8px">'+L("தேதி வரம்பு (விருப்பம்). காலியா விட்டா எல்லாமே வரும்","Date range (optional). Leave empty for everything")+'</div><div class="r2"><input type="date" id="xf" aria-label="From"><input type="date" id="xt" aria-label="To"></div><button class="add" id="xpdf">'+L("செலவு PDF","Expense PDF")+'</button><div class="msg" id="xpm"></div></div></div>';
+    v.innerHTML=h;
+    g("bk").onclick=function(){location.hash=""};g("xpb").onclick=xpClick;v.scrollTop=sy}
+  function xpClick(e){var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.k){XSel=b.dataset.k;xpDraw();var a=g("xa");if(a)a.focus()}
+    else if(b.id==="xcb"){var ca=+g("xca").value;if(!(ca>0)){msg("xcm",L("தொகை போடுங்க","Enter amount"));return}
+      XP.cash.push({id:Date.now(),d:g("xcd").value||td(),a:ca,nt:g("xcn").value.trim()});xsv();xpDraw()}
+    else if(b.id==="xab"){var am=+g("xa").value;if(!(am>0)){msg("xm",L("தொகை போடுங்க","Enter amount"));return}
+      XP.ex.push({id:Date.now(),d:g("xd").value||td(),c:XSel,a:am,nt:g("xn").value.trim()});xsv();xpDraw();var a2=g("xa");if(a2)a2.focus()}
+    else if(b.dataset.dx){if(!sure(b,"?"))return;var p=b.dataset.dx.split("|"),k=p[0]==="c"?"cash":"ex";XP[k]=XP[k].filter(function(z){return z.id!=p[1]});xsv();xpDraw()}
+    else if(b.id==="xpdf"){xpPdf(b)}}
+  async function xpPdf(b){
+    if(b.dataset.b)return;b.dataset.b=1;var t0=b.textContent,mid="xpm";b.textContent="…";
+    try{
+      try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+      var f=g("xf").value,to=g("xt").value,E=[],open=0;
+      XP.cash.forEach(function(x){E.push([x.d,x.id,0,x])});XP.ex.forEach(function(x){E.push([x.d,x.id,1,x])});
+      E.sort(function(a,z){return a[0]<z[0]?-1:a[0]>z[0]?1:(a[2]-z[2])||(a[1]-z[1])});
+      if(f)E.forEach(function(e){if(e[0]<f)open+=e[2]===0?e[3].a:-e[3].a});
+      var rg=E.filter(function(e){return (!f||e[0]>=f)&&(!to||e[0]<=to)});
+      if(!rg.length)throw {code:"empty"};
+      var bal=n2(open),tc=0,te=0,cat={},R=[],k=0;
+      if(f)R.push(["",fm(f),"Opening balance","","","",rsi(bal)]);
+      rg.forEach(function(e){var x=e[3];k++;
+        if(e[2]===0){tc+=x.a;bal=n2(bal+x.a);R.push([k,fm(e[0]),"Cash added",x.nt||"",rsi(x.a),"",rsi(bal)])}
+        else{te+=x.a;bal=n2(bal-x.a);cat[x.c]=(cat[x.c]||0)+x.a;R.push([k,fm(e[0]),xcat(x.c)[3],x.nt||"","",rsi(x.a),rsi(bal)])}});
+      if(te>0){R.push(["","","CATEGORY TOTALS","","","",""]);XCfg.forEach(function(c){if(cat[c[0]])R.push(["","",c[3],"","",rsi(cat[c[0]]),""])})}
+      var P={title:"EXPENSE STATEMENT",sub:"Period : "+(f?fm(f):"start")+" to "+(to?fm(to):fm(td())),cols:[["No",50],["Date",120],["Category",190,"l"],["Note",276,"l"],["Cash added",130],["Expense",130],["Balance",170]],
+        foot:[["TOTAL CASH ADDED",rsi(tc)],["TOTAL EXPENSE",rsi(te)],["CASH IN HAND",rsi(bal)]]};
+      var np=Math.max(1,Math.ceil(R.length/16)),js=[],cv;
+      for(var p=0;p<np;p++){cv=tpCv(P,R.slice(p*16,p*16+16),p,np);var bl=await new Promise(function(q){cv.toBlob(q,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+      var pdf=pdfBlob(js,cv.width,cv.height),fn="expense-"+td()+".pdf";
+      if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=rej;fr.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed")}
+      else if(await getDL()){await DL.save({filename:fn,data:pdf})}
+      else throw {code:"nodl"};
+      msg(mid,"PDF ✓")
+    }catch(er){msg(mid,er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":er&&er.code==="empty"?L("PDF-க்கு எதுவும் இல்ல","Nothing to put in the PDF"):"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}
+    delete b.dataset.b;b.textContent=t0}
+  /* account: companies, work (m2 x rate), payments received, balance, PDF */
+  var AKY="rm_acc_v1",AC=ld(AKY,[]),ACo=null,ACadd=false;
+  function acv(){sv(AKY,AC)}
+  function ri(x){return "₹"+Number(n2(x)).toLocaleString("en-IN")}
+  function rsi(x){return "Rs "+Number(n2(x)).toLocaleString("en-IN")}
+  function acById(id){return AC.filter(function(c){return c.id==id})[0]}
+  function acs(c){var mm=0,a=0,r=0;(c.w||[]).forEach(function(x){mm+=x.m2;a+=x.m2*x.rt});(c.p||[]).forEach(function(x){r+=x.a});return{m:n2(mm),a:n2(a),r:n2(r),b:n2(a-r)}}
+  function acSort(a){return a.slice().sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.id-x.id})}
+  function acCard(c){var s=acs(c),id=c.id,col=s.b<0?'#ff8a80':'var(--sy)',sb='width:auto;padding:5px 10px;margin-top:4px';
+    var wr=acSort(c.w||[]).map(function(x){return '<div class="sr"><div><b>'+fm(x.d)+'</b><div class="mut">'+x.m2+' m² × ₹'+x.rt+(x.nt?' · '+es(x.nt):'')+'</div></div><div class="rt"><b>'+ri(x.m2*x.rt)+'</b><div><button class="gh" style="'+sb+'" data-dw="'+id+'|'+x.id+'">✕</button></div></div></div>'}).join("");
+    var pr=acSort(c.p||[]).map(function(x){return '<div class="sr"><div><b>'+fm(x.d)+'</b>'+(x.nt?'<div class="mut">'+es(x.nt)+'</div>':'')+'</div><div class="rt"><b>'+ri(x.a)+'</b><div><button class="gh" style="'+sb+'" data-dp="'+id+'|'+x.id+'">✕</button></div></div></div>'}).join("");
+    return '<div class="card"><details'+(ACo==id?' open':'')+' style="margin:0"><summary style="margin:0;color:var(--ink);font-weight:800;display:flex;justify-content:space-between;gap:8px"><span>🏢 '+es(c.n)+'</span><span style="color:'+col+'">'+ri(Math.abs(s.b))+'</span></summary><div style="margin-top:12px">'+
+      '<h4>'+L("வேலை (m² × ரேட்)","Work (m² × rate)")+'</h4><input type="date" id="cd'+id+'" value="'+td()+'"><div class="r2"><input id="cm'+id+'" placeholder="m²" inputmode="decimal"><input id="cr'+id+'" placeholder="'+L("ரேட் ₹ / m²","Rate ₹ / m²")+'" inputmode="decimal" value="'+(c.lr||"")+'"></div><div class="mut" id="cv'+id+'" style="margin:-4px 0 8px">= ₹0</div><input id="cn'+id+'" placeholder="'+L("குறிப்பு (விருப்பம்)","Note (optional)")+'"><button class="add" data-aw="'+id+'">'+L("வேலை சேர்","Add work")+'</button>'+wr+
+      '<h4 style="margin-top:16px">'+L("வந்த பணம்","Payments received")+'</h4><input type="date" id="pt'+id+'" value="'+td()+'"><input id="py'+id+'" placeholder="'+L("தொகை ₹","Amount ₹")+'" inputmode="decimal"><input id="pn'+id+'" placeholder="'+L("குறிப்பு (விருப்பம்)","Note (optional)")+'"><button class="add" data-ap="'+id+'">'+L("பணம் சேர்","Add payment")+'</button>'+pr+
+      '<div style="margin-top:14px;border-top:2px solid var(--tc);padding-top:12px"><div class="r2"><div><div class="mut">'+L("மொத்த m²","Total m²")+'</div><b>'+s.m+'</b></div><div><div class="mut">'+L("மொத்த தொகை","Total amount")+'</div><b>'+ri(s.a)+'</b></div></div><div class="r2" style="margin-top:8px"><div><div class="mut">'+L("கொடுத்தது","Received")+'</div><b>'+ri(s.r)+'</b></div><div><div class="mut">'+(s.b>=0?L("இன்னும் பாக்கி","Balance to receive"):L("அதிகமா கொடுத்தது","Overpaid"))+'</div><div class="big" style="color:'+col+'">'+ri(Math.abs(s.b))+'</div></div></div></div>'+
+      '<button class="add" data-cp="'+id+'" style="margin-top:14px">📄 PDF</button><button class="gh" data-dc="'+id+'">'+L("கம்பெனி நீக்கு","Delete company")+'</button><div class="msg" id="mg'+id+'"></div></div></details></div>'}
+  function acDraw(){
+    var sy=v.scrollTop,T=0,R=0;AC.forEach(function(c){var s=acs(c);T+=s.a;R+=s.r});
+    var h='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>💰</i><h2>'+X("கணக்கு")+'</h2></div><div class="in wk" id="acb">'+
+      '<div class="card"><div class="r3b" style="margin:0;text-align:center"><div><div class="mut">'+L("மொத்த தொகை","Total")+'</div><b>'+ri(T)+'</b></div><div><div class="mut">'+L("வந்தது","Received")+'</div><b>'+ri(R)+'</b></div><div><div class="mut">'+L("பாக்கி","Balance")+'</div><b style="color:var(--sy)">'+ri(T-R)+'</b></div></div></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px"><h4 style="margin:0">🏢 '+L("கம்பெனிகள்","Companies")+' ('+AC.length+')</h4><button class="addic" id="acp" aria-label="'+L("கம்பெனி சேர்","Add company")+'">+</button></div>';
+    if(ACadd||!AC.length)h+='<div class="card"><input id="acn" placeholder="'+L("கம்பெனி பெயர்","Company name")+'"><button class="add" id="acs">'+L("கம்பெனி சேர்","Add company")+'</button><div class="msg" id="acm"></div></div>';
+    h+=AC.map(acCard).join("")+'</div>';
+    v.innerHTML=h;
+    g("bk").onclick=function(){location.hash=""};
+    g("acb").onclick=acClick;
+    g("acb").oninput=function(e){var t=e.target.id||"",k=t.slice(2),p=t.slice(0,2);if((p==="cm"||p==="cr")&&g("cv"+k))g("cv"+k).textContent="= "+ri((+g("cm"+k).value||0)*(+g("cr"+k).value||0))};
+    v.scrollTop=sy}
+  function acClick(e){var b=e.target.closest("button");if(!b)return;var c,id,p;
+    if(b.id==="acp"){ACadd=!ACadd;acDraw()}
+    else if(b.id==="acs"){var n=g("acn").value.trim();if(!n){msg("acm",L("கம்பெனி பெயர் போடுங்க","Enter company name"));return}
+      c={id:Date.now(),n:n,w:[],p:[],lr:0};AC.push(c);acv();ACadd=false;ACo=c.id;acDraw()}
+    else if(b.dataset.aw){id=b.dataset.aw;c=acById(id);var mm=+g("cm"+id).value,rt=+g("cr"+id).value;
+      if(!(mm>0&&rt>0)){msg("mg"+id,L("m² மற்றும் ரேட் போடுங்க","Enter m² and rate"));return}
+      c.w.push({id:Date.now(),d:g("cd"+id).value||td(),m2:mm,rt:rt,nt:g("cn"+id).value.trim()});c.lr=rt;ACo=c.id;acv();acDraw()}
+    else if(b.dataset.ap){id=b.dataset.ap;c=acById(id);var a=+g("py"+id).value;
+      if(!(a>0)){msg("mg"+id,L("தொகை போடுங்க","Enter amount"));return}
+      c.p.push({id:Date.now(),d:g("pt"+id).value||td(),a:a,nt:g("pn"+id).value.trim()});ACo=c.id;acv();acDraw()}
+    else if(b.dataset.dw||b.dataset.dp){if(!sure(b,"?"))return;p=(b.dataset.dw||b.dataset.dp).split("|");c=acById(p[0]);
+      if(b.dataset.dw)c.w=c.w.filter(function(x){return x.id!=p[1]});else c.p=c.p.filter(function(x){return x.id!=p[1]});ACo=c.id;acv();acDraw()}
+    else if(b.dataset.dc){if(!sure(b,L("உறுதியா?","Sure?")))return;AC=AC.filter(function(x){return x.id!=b.dataset.dc});acv();acDraw()}
+    else if(b.dataset.cp){acPdf(b.dataset.cp,b)}}
+  async function acPdf(cid,b){
+    if(b.dataset.b)return;b.dataset.b=1;var t0=b.textContent,mid="mg"+cid;b.textContent="…";
+    try{
+      try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+      var c=acById(cid);if(!c)throw {code:"empty"};
+      var E=[];(c.w||[]).forEach(function(x){E.push([x.d,x.id,0,x])});(c.p||[]).forEach(function(x){E.push([x.d,x.id,1,x])});
+      if(!E.length)throw {code:"empty"};
+      E.sort(function(a,z){return a[0]<z[0]?-1:a[0]>z[0]?1:(a[2]-z[2])||(a[1]-z[1])});
+      var bal=0,R=E.map(function(e,i){var x=e[3];if(e[2]===0){var am=n2(x.m2*x.rt);bal=n2(bal+am);return [i+1,fm(e[0]),"Work"+(x.nt?" - "+x.nt:""),x.m2,rsi(x.rt),rsi(am),"",rsi(bal)]}
+        bal=n2(bal-x.a);return [i+1,fm(e[0]),"Payment received"+(x.nt?" - "+x.nt:""),"","","",rsi(x.a),rsi(bal)]});
+      var s=acs(c);
+      var P={title:"ACCOUNT STATEMENT - "+c.n,sub:"As on "+fm(td()),cols:[["No",50],["Date",120],["Details",270,"l"],["M2",110],["Rate",110],["Amount",130],["Received",130],["Balance",146]],
+        foot:[["TOTAL M2 : "+s.m+"   |   TOTAL AMOUNT",rsi(s.a)],["TOTAL RECEIVED",rsi(s.r)],[s.b>=0?"BALANCE TO RECEIVE":"OVERPAID",rsi(Math.abs(s.b))]]};
+      var np=Math.max(1,Math.ceil(R.length/16)),js=[],cv;
+      for(var p=0;p<np;p++){cv=tpCv(P,R.slice(p*16,p*16+16),p,np);var bl=await new Promise(function(q){cv.toBlob(q,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+      var pdf=pdfBlob(js,cv.width,cv.height),fn="account-"+td()+"-"+String(cid).slice(-4)+".pdf";
+      if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=rej;fr.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed")}
+      else if(await getDL()){await DL.save({filename:fn,data:pdf})}
+      else throw {code:"nodl"};
+      msg(mid,"PDF ✓")
+    }catch(er){msg(mid,er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":er&&er.code==="empty"?L("PDF-க்கு எதுவும் இல்ல","Nothing to put in the PDF"):"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}
+    delete b.dataset.b;b.textContent=t0}
+  /* material: received (sent by / received by), daily usage, balance, PDF */
+  var MK="rm_mat_v1",MT=ld(MK,{rc:[],us:[]}),MTb="main",MDr=null,MDu=null;
+  MT.rc=MT.rc||[];MT.us=MT.us||[];
+  function msv(){sv(MK,MT)}
+  function msum(a,k){var t=0;a.forEach(function(x){t+=+x[k]||0});return n2(t)}
+  function dOff(n){var p=td().split("-"),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function ust(d){var b=0,gl=0;MT.us.forEach(function(x){if(x.d===d){b+=+x.bg||0;gl+=+x.gl||0}});return{b:n2(b),g:n2(gl)}}
+  function mtDraw(){
+    var sy=v.scrollTop,tb=[["main","📦",L("இருப்பு","Stock")],["rc","📥",L("வரவு","Received")],["us","📤",L("பயன்பாடு","Used")]];
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🛢️</i><h2>'+X("மெட்டீரியல்")+'</h2></div><div class="in wk"><div class="tabs">'+tb.map(function(t){return '<button data-t="'+t[0]+'"'+(MTb===t[0]?' class="on"':'')+'>'+t[1]+' '+t[2]+'</button>'}).join("")+'</div><div id="mb">'+(MTb==="main"?mbMain():mbList(MTb))+'</div></div>';
+    g("bk").onclick=function(){location.hash=""};
+    v.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button");if(b){MTb=b.dataset.t;mtDraw()}};
+    g("mb").onclick=mbClick;v.scrollTop=sy}
+  function mbMain(){
+    var rb=msum(MT.rc,"bg"),rg=msum(MT.rc,"gl"),ub=msum(MT.us,"bg"),ug=msum(MT.us,"gl"),bb=n2(rb-ub),bl=n2(rg-ug);
+    var bg=L("பேக்","Bags"),gl=L("கிளாஸ் பீஸ்","Glass pcs"),col=function(x){return x<0?'#ff8a80':'var(--sy)'};
+    var h='<div class="card"><h4>⚖️ '+L("பேலன்ஸ் (இருப்பு)","Balance")+'</h4><div class="r2"><div><div class="big" style="color:'+col(bb)+'">'+bb+'</div><div class="mut">'+bg+'</div></div><div><div class="big" style="color:'+col(bl)+'">'+bl+'</div><div class="mut">'+gl+'</div></div></div>'+
+      '<div class="mut" style="margin-top:8px">📥 '+L("வந்தது","Received")+' : '+rb+' '+bg+' · '+rg+' '+gl+'</div><div class="mut">📤 '+L("பயன்படுத்தியது","Used")+' : '+ub+' '+bg+' · '+ug+' '+gl+'</div></div>';
+    h+='<div class="card"><h4>📆 '+L("தினசரி பயன்பாடு","Daily usage")+'</h4><div class="r3b" style="margin-top:0">'+[[-1,L("நேற்று","Yesterday")],[0,L("இன்று","Today")],[1,L("நாளை","Tomorrow")]].map(function(z){var u=ust(dOff(z[0]));return '<div style="text-align:center"><div class="mut">'+z[1]+'</div><b>'+u.b+' '+L("பேக்","bags")+'</b><div class="mut">'+u.g+' '+L("பீஸ்","pcs")+'</div></div>'}).join("")+'</div></div>';
+    h+='<div class="card"><details'+(MT.rc.length?'':' open')+' style="margin:0"><summary style="margin:0;color:var(--ink);font-weight:800">📥 '+L("மெட்டீரியல் வரவு சேர்","Add material received")+'</summary><div style="margin-top:12px"><input type="date" id="rd" value="'+(MDr||td())+'"><input id="rsn" placeholder="'+L("யார் அனுப்பினாங்க (Sent by)","Sent by")+'"><input id="rrc" placeholder="'+L("யார் வாங்கினாங்க (Received by)","Received by")+'"><div class="r2"><input id="rbg" placeholder="'+bg+'" inputmode="decimal"><input id="rgl" placeholder="'+gl+'" inputmode="decimal"></div><input id="rnt" placeholder="'+L("குறிப்பு (விருப்பம்)","Note (optional)")+'"><button class="add" id="rsb">'+L("வரவு சேர்","Add received")+'</button><div class="msg" id="rmsg"></div></div></details></div>';
+    h+='<div class="card"><details'+(MT.rc.length?' open':'')+' style="margin:0"><summary style="margin:0;color:var(--ink);font-weight:800">📤 '+L("பயன்பாடு சேர்","Add usage")+'</summary><div style="margin-top:12px"><input type="date" id="ud" value="'+(MDu||td())+'"><div class="r2"><input id="ubg" placeholder="'+L("பேக் பயன்பாடு","Bags used")+'" inputmode="decimal"><input id="ugl" placeholder="'+L("கிளாஸ் பீஸ் பயன்பாடு","Glass pcs used")+'" inputmode="decimal"></div><input id="unt" placeholder="'+L("எங்க / குறிப்பு (விருப்பம்)","Where / note (optional)")+'"><button class="add" id="usb">'+L("பயன்பாடு சேர்","Add usage")+'</button><div class="msg" id="umsg"></div></div></details></div>';
+    h+='<div class="card"><h4>📄 PDF</h4><button class="add" id="mpdf">'+L("மெட்டீரியல் PDF","Material PDF")+'</button><div class="msg" id="pm"></div></div>';
+    return h}
+  function mbList(k){
+    var a=MT[k].slice().sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.id-x.id});
+    if(!a.length)return '<div class="empty"><p>'+(k==="rc"?L("இன்னும் வரவு பதிவு இல்லை","No received entries yet"):L("இன்னும் பயன்பாடு பதிவு இல்லை","No usage entries yet"))+'</p></div>';
+    return a.map(function(r){
+      return '<div class="card"><div class="mut"><b>'+fm(r.d)+'</b></div><div class="big" style="font-size:1.4rem">'+r.bg+' '+L("பேக்","bags")+' · '+r.gl+' '+L("பீஸ்","pcs")+'</div>'+
+      (k==="rc"?'<div class="mut">'+L("அனுப்பியவர்: ","Sent by: ")+es(r.sb||"-")+' · '+L("வாங்கியவர்: ","Received by: ")+es(r.rb||"-")+'</div>':'')+(r.nt?'<div class="mut">'+es(r.nt)+'</div>':'')+
+      '<button class="gh" data-x="'+k+'|'+r.id+'" style="margin-top:8px">'+L("நீக்கு","Delete")+'</button></div>'}).join("")}
+  function mbClick(e){var b=e.target.closest("button");if(!b)return;
+    if(b.id==="rsb"){var bg=+g("rbg").value||0,gl=+g("rgl").value||0,d=g("rd").value||td();
+      if(!(bg>0||gl>0)){msg("rmsg",L("பேக் அல்லது கிளாஸ் பீஸ் எண்ணிக்கை போடுங்க","Enter bags or glass pcs"));return}
+      MDr=d;MT.rc.push({id:Date.now(),d:d,sb:g("rsn").value.trim(),rb:g("rrc").value.trim(),bg:bg,gl:gl,nt:g("rnt").value.trim()});msv();mtDraw()}
+    else if(b.id==="usb"){var ub=+g("ubg").value||0,ug=+g("ugl").value||0,ud=g("ud").value||td();
+      if(!(ub>0||ug>0)){msg("umsg",L("பேக் அல்லது கிளாஸ் பீஸ் எண்ணிக்கை போடுங்க","Enter bags or glass pcs"));return}
+      MDu=ud;MT.us.push({id:Date.now(),d:ud,bg:ub,gl:ug,nt:g("unt").value.trim()});msv();mtDraw()}
+    else if(b.id==="mpdf"){mtPdf(b)}
+    else if(b.dataset.x){if(!sure(b,L("உறுதியா?","Sure?")))return;var p=b.dataset.x.split("|");MT[p[0]]=MT[p[0]].filter(function(z){return z.id!=p[1]});msv();mtDraw()}}
+  async function mtPdf(b){
+    if(b.dataset.b)return;b.dataset.b=1;var t0=b.textContent;b.textContent="…";
+    try{
+      try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+      var E=[];MT.rc.forEach(function(r){E.push([r.d,r.id,"Received",r.sb||"-",r.rb||"-",r.bg,r.gl,r.nt||""])});
+      MT.us.forEach(function(r){E.push([r.d,r.id,"Used","-","-",r.bg,r.gl,r.nt||""])});
+      if(!E.length)throw {code:"empty"};
+      E.sort(function(a,c){return a[0]<c[0]?-1:a[0]>c[0]?1:a[1]-c[1]});
+      var R=E.map(function(e,i){return [i+1,fm(e[0]),e[2],e[3],e[4],e[5],e[6],e[7]]});
+      var rb=msum(MT.rc,"bg"),rg=msum(MT.rc,"gl"),ub=msum(MT.us,"bg"),ug=msum(MT.us,"gl");
+      var P={title:"MATERIAL ACCOUNT",sub:"Bags and glass pieces  |  as on "+fm(td()),cols:[["No",50],["Date",120],["Type",110],["Sent by",190,"l"],["Received by",190,"l"],["Bags",100],["Glass pcs",120],["Note",186,"l"]],
+        foot:[["TOTAL RECEIVED  (Bags / Glass pcs)",rb+" / "+rg],["TOTAL USED  (Bags / Glass pcs)",ub+" / "+ug],["BALANCE  (Bags / Glass pcs)",n2(rb-ub)+" / "+n2(rg-ug)]]};
+      var np=Math.max(1,Math.ceil(R.length/16)),js=[],cv;
+      for(var p=0;p<np;p++){cv=tpCv(P,R.slice(p*16,p*16+16),p,np);var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+      var pdf=pdfBlob(js,cv.width,cv.height),fn="material-"+td()+".pdf";
+      if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=rej;fr.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed")}
+      else if(await getDL()){await DL.save({filename:fn,data:pdf})}
+      else throw {code:"nodl"};
+      msg("pm","PDF ✓")
+    }catch(er){msg("pm",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":er&&er.code==="empty"?L("PDF-க்கு எதுவும் இல்ல","Nothing to put in the PDF"):"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}
+    delete b.dataset.b;b.textContent=t0}
+var GC=[["centre", "centre line சென்டர் லைன் நடுக்கோடு மையக்கோடு broken", "சென்டர் லைன்", "Centre line", ["சாதாரண இடத்துல: 3 மீ கோடு + 6 மீ இடைவெளி, அகலம் 100 / 150 மி.மீ|Normal stretch: 3 m line + 6 m gap, width 100 / 150 mm", "எச்சரிக்கை (warning) பகுதியில்: 6 மீ கோடு + 3 மீ இடைவெளி|Warning section: 6 m line + 3 m gap", "ரெண்டு பக்க ட்ராஃபிக் போற single carriageway ரோட்டுல மட்டும்|Only on single carriageway (two-way) roads", "5.5 மீ-க்கு குறைவான அகல ரோட்டுல பொதுவா வேண்டாம்|Generally avoid on roads narrower than 5.5 m", "பாலம்: கெர்ப் இடைவெளி 6 மீ+ இருந்தா பாலத்துலயும் தொடரணும், இல்லைனா பாலத்துல இருந்து 30–35 மீ முன்னாடி நிறுத்தணும்|Bridge: continue if kerb-to-kerb is 6 m or more, else stop 30–35 m before it", "பழைய IRC 35-1997: நகரத்துல 150 மி.மீ, 3 மீ + 4.5 மீ|Old IRC 35-1997: urban 150 mm, 3 m + 4.5 m"], "IRC 35-2015 §4.1, §4.6; IRC 35-1997 §8.2.5", "15", 21], ["lane", "lane line traffic lane லேன் லைன் பாதை", "லேன் லைன் (Traffic lane line)", "Traffic lane line", ["சாதாரண இடத்துல: 3 மீ கோடு + 6 மீ இடைவெளி, 100 / 150 மி.மீ|Normal: 3 m line + 6 m gap, 100 / 150 mm", "எச்சரிக்கை பகுதியில்: 3 மீ கோடு + 3 மீ இடைவெளி|Warning section: 3 m line + 3 m gap", "2 லேன் அகலம் இடம் இருந்தா மட்டும் போடணும், இல்லைனா side-swipe விபத்து வரும்|Mark only where a full lane width is available, otherwise side-swipe crashes", "தேவையில்லாம எல்லா இடத்துலயும் போடக்கூடாது|Do not mark indiscriminately"], "IRC 35-2015 §4.2, §4.6", "15", 22], ["noovertake", "no overtaking yellow solid barrier line முந்தக்கூடாது மஞ்சள் double", "No-overtaking zone (மஞ்சள் கோடு)", "No-overtaking zone (yellow line)", ["வளைவு, summit curve போல பார்வை தூரம் குறைவான இடத்துல மஞ்சள் solid கோடு|Yellow solid line where sight distance is short (curves, summits)", "ஒவ்வொரு கோடும் 100 மி.மீ அகலம், ரெண்டுக்கும் நடுவுல 100 மி.மீ இடைவெளி (1997)|Each line 100 mm wide, 100 mm gap between the two (1997)", "இந்த கோடுகளுக்கு எப்பவும் road studs போடணும் (2015)|Always provide road studs on these lines (2015)", "Barrier line நீளம் (வேகம் km/h → மீ): ≤45→75, 46-55→100, 56-65→120, 66-75→145, 76-85→170, 86-95→190, 96-105→215, >105→240|Barrier line length (speed km/h → m): ≤45→75, 46-55→100, 56-65→120, 66-75→145, 76-85→170, 86-95→190, 96-105→215, >105→240"], "IRC 35-2015 §4.3; IRC 35-1997 Table 2", "15", 22], ["warning", "warning line எச்சரிக்கை கோடு", "Warning line", "Warning line", ["உடைந்த (broken) single கோடு, double-ஆ ஒருபோதும் போடக்கூடாது|Broken single line, never part of a double line", "அகலம் = முன்னாடி இருக்கிற centre / lane line அகலம்|Width equals the preceding centre / lane line", "குறைந்தது 7 கோடு துண்டுகள் வேணும்|Minimum 7 line segments", "வளைவு, சந்திப்பு (junction) அணுகுசாலை, தடை (obstruction) இடங்களில்|Curves, junction approaches, obstructions"], "IRC 35-2015 §4.4; IRC 35-1997 §8.5", "15", 25], ["edge", "edge line border line எட்ஜ் லைன் ஓரக்கோடு", "எட்ஜ் லைன் (Edge line)", "Edge line (border line)", ["தொடர்ச்சியான வெள்ளை கோடு, ரோட்டு ஓரத்துல இருந்து 150 மி.மீ உள்ளே|Continuous white line, 150 mm in from the carriageway edge", "அகலம் 150 மி.மீ; எக்ஸ்பிரஸ்வே 200 மி.மீ; 7 மீ-க்கு குறைவான ரோட்டுல 100 மி.மீ|Width 150 mm; expressway 200 mm; 100 mm on roads under 7 m paved width", "ரெண்டு வழிக்கு மேல் உள்ள ரோட்டுல பொதுவா போடணும்|Ordinarily on roads with two or more lanes", "பக்க ரோடு (side road) வாயில் தாண்டி போடக்கூடாது; அங்க continuity line (உடைந்த) போடணும்|Do not carry across side-road mouths, use a broken continuity line there", "உயர்ந்த கெர்ப் பக்கத்துல குறைந்தது 200 மி.மீ இடைவெளி விடணும்|Keep at least 200 mm setback from a raised kerb"], "IRC 35-2015 §4.5", "15", 27], ["stop", "stop line ஸ்டாப் லைன் நிறுத்தக்கோடு double", "ஸ்டாப் லைன் (Stop line)", "Stop line", ["Single: வெள்ளை solid; நகரம் 200 மி.மீ, கிராமப்புறம் 300 மி.மீ அகலம்|Single: white solid, 200 mm urban, 300 mm rural", "Double: 200 மி.மீ ரெண்டு கோடு, நடுவுல 300 மி.மீ இடைவெளி, STOP சைன் + STOP எழுத்து கட்டாயம்|Double: two 200 mm lines, 300 mm apart, with STOP sign and STOP word", "Pedestrian crossing-க்கு 2–3 மீ முன்னாடி; சிக்னல்ல முதன்மை சிக்னலுக்கு 1 மீ முன்னாடி|2–3 m before pedestrian crossing; 1 m before the primary signal", "இன்டர்செக்ஷன் நடுவுல இருந்து சம தூரத்துல இருக்கணும்|Keep equidistant from the junction centre"], "IRC 35-2015 §6.1", "15", 42], ["giveway", "give way கிவ் வே முக்கோணம் triangle", "கிவ் வே லைன் (Give way)", "Give way line", ["ரெண்டு உடைந்த கோடு பக்கத்துல பக்கத்துல: 600 மி.மீ கோடு + 300 மி.மீ இடைவெளி|Two broken lines side by side: 600 mm line + 300 mm gap", "ஒவ்வொரு கோடும் 200 மி.மீ அகலம், ரெண்டுக்கும் நடுவுல 300 மி.மீ|Each line 200 mm wide, 300 mm apart", "வெற்று (hollow) முக்கோணம் + Give Way சைன் கூட வேணும்|Hollow triangle and Give Way sign must go with it", "முக்கோணத்தின் அடிப்பகுதி கோட்டுல இருந்து 2.5–12 மீ (2015)|Triangle base 2.5–12 m from the line (2015)"], "IRC 35-2015 §6.2; IRC 35-1997 §9.4", "15", 44], ["zebra", "zebra pedestrian crossing ஜீப்ரா கிராசிங் பாதசாரி", "ஜீப்ரா கிராசிங் (Zebra crossing)", "Zebra / pedestrian crossing", ["கோடுகள்: 500 மி.மீ அகலம், 500 மி.மீ இடைவெளி, 2–4 மீ நீளம் (1997)|Stripes 500 mm wide, 500 mm apart, 2–4 m long (1997)", "அகலம் குறைந்தது 1.5 மீ (நடைபாதை அகலத்துக்கு குறையாம)|Width at least 1.5 m (not less than the footpath)", "சிக்னல் இல்லாத இடம்: ஸ்டாப் லைன் ஜீப்ராவுக்கு 2–3 மீ முன்னாடி|Unsignalised: stop line 2–3 m before the zebra", "சிக்னல் உள்ள இடம்: ஜீப்ரா முதன்மை சிக்னலுக்கு 1 மீ முன்னாடி, ஸ்டாப் லைன் அதற்கும் 1 மீ முன்னாடி|Signalised: zebra 1 m ahead of primary signal, stop line another 1 m ahead", "கடக்கும் நீளம் 10.5 மீ-க்கு மேல் என்றா நடுவுல refuge island வேணும்|If crossing is over 10.5 m, provide a refuge island", "2 வரிசை மஞ்சள் road studs, 0.5 மீ இடைவெளி (2015)|Two rows of yellow road studs at 0.5 m spacing (2015)"], "IRC 35-2015 §11.3, §5.5.7; IRC 35-1997 §9.6", "15", 82], ["chevron", "chevron diagonal gorge செவ்ரான் சவரான் கோர்ஜ் hatch", "செவ்ரான் / டையகனல் (Gorge)", "Chevron / diagonal (gorge)", ["கோடுகளுக்கு இடைவெளி: மொத்த நீளம் <10 மீ → 2 மீ; 10–22 மீ → 4 மீ; >22 மீ → 6 மீ|Spacing by total length: <10 m → 2 m; 10–22 m → 4 m; >22 m → 6 m", "ஒவ்வொரு செவ்ரான் / டையகனலோட அகலம் 600 மி.மீ (கோணத்துக்கு செங்குத்தா அளக்கணும்)|Width of each chevron / diagonal 600 mm, measured at right angles", "செவ்ரான் எப்பவும் வர்ற ட்ராஃபிக் பக்கம் நோக்கி இருக்கணும்; இணையும் இடத்துல திருப்பி வரையணும்|Chevrons point towards approaching traffic; reverse them where traffic merges", "செவ்ரானுக்கும் border கோட்டுக்கும் நடுவுல 100 மி.மீ இடைவெளி (தண்ணீர் வடிய)|Leave 100 mm between chevron and boundary line for drainage", "எதிர் திசை ட்ராஃபிக் இருந்தா டையகனல்; ஒரே திசைன்னா செவ்ரான்|Diagonals when flows are opposite, chevrons when same direction", "குறைந்தது 2–3 செவ்ரான் / டையகனல் வரணும்; கடைசில முதல் கோட்டின் நீளம் அதன் அகலத்துக்கு குறையக்கூடாது|At least 2–3 chevrons; first one's length not less than its width"], "IRC 35-2015 §7.2, Table 7.1, Fig 7.1; IRC 35-1997 Fig 19", "15", 46], ["studs", "road studs ரோடு ஸ்டட்ஸ் ஸ்டட் கண் பூனைக்கண் reflector", "ரோடு ஸ்டட்ஸ் (Road studs)", "Road studs", ["Chevron/diagonal gorge-ல சிவப்பு (red) studs, இடைவெளி chevron இடைவெளியே|Red studs on chevron/diagonal gorge, same spacing as the chevrons", "Stud தொடர்ச்சியான கோட்டுக்கு உள்ள, chevron நடுப்புள்ளியில் வைக்கணும்|Place inside the continuous line at the midpoint of each chevron", "கடக்கக்கூடிய continuity கோட்டுக்கு (acceleration / deceleration lane) பச்சை studs 8 மீ இடைவெளி|Green studs at 8 m on crossable continuity lines (acceleration / deceleration lanes)", "No-overtaking கோட்டுக்கு எப்பவும் studs|Always use studs on no-overtaking lines"], "IRC 35-2015 §5.5, Fig 5.3, 5.4", "15", 40], ["colour", "colour white yellow blue green red நிறம் வெள்ளை மஞ்சள்", "நிறம் (Colour)", "Colour of markings", ["வெள்ளை: பெரும்பாலான கோடுகள்|White: most markings", "மஞ்சள் (IS Colour 356): கடக்கக்கூடாத கோடு, parking தடை|Yellow (IS Colour No. 356): no-crossing lines, parking restriction", "நீலம்: BRT bus lane; பச்சை: சைக்கிள் / non-motorised|Blue: BRT bus lanes; green: cycle / non-motorised facilities", "சிவப்பு / ஊதா: ஆபத்தான சந்திப்பு, பாதசாரி மோதல் இடங்கள்|Red / purple: hazardous junctions, pedestrian conflict spots"], "IRC 35-2015 §2.6", "15", 15], ["speedbreaker", "speed breaker hump ஸ்பீட் பிரேக்கர் மேடு", "ஸ்பீட் பிரேக்கர் மார்க்கிங்", "Speed breaker marking", ["கருப்பு-வெள்ளை மாறி மாறி 500 மி.மீ அகலம் கட்டங்கள் (2 வரிசை)|Alternate black-white 500 mm chequer bands in two rows", "முக்கோணம்: அடிப்பகுதி 750 மி.மீ, உயரம் அதிகபட்சம் 1850 மி.மீ|Triangle: base 750 mm, height max 1850 mm", "Retro-reflective + road studs; முன்னாடி எச்சரிக்கை சைன் வேணும்|Use retro-reflective material with studs and an advance warning sign", "1997: எச்சரிக்கை சைன் முதல் humpக்கு 40 மீ முன்னாடி; வெள்ளை பெயிண்ட்|1997: warning sign 40 m before first hump; paint white"], "IRC 35-2015 §11.1; IRC 35-1997 §13.4", "15", 81], ["arrows", "arrow direction அம்புக்குறி ஏரோ திசை", "அம்புக்குறி (Directional arrow)", "Directional arrows", ["நீளம்: வேகம் ≤50 km/h → 3.5 மீ; >50 km/h → 5 மீ (1997)|Length: ≤50 km/h → 3.5 m; >50 km/h → 5 m (1997)", "ஒரு லேன்ல 2 அம்பு (சில சமயம் 3); கடைசி அம்பு stop line-ல இருந்து 15 மீ|2 arrows per lane (sometimes 3); last arrow 15 m from stop line", "ரெண்டாவது அம்பு முதலாவதுக்கு 30 மீ முன்னாடி|Second arrow 30 m before the first"], "IRC 35-1997 §9.9", "97", 39], ["words", "word message STOP SLOW BUS எழுத்து எழுத்துக்கள்", "ரோட்டுல எழுத்துக்கள் (Word message)", "Word messages", ["எழுத்து உயரம்: ≤50 km/h → 1.25 மீ; >50 km/h → 2.5 மீ|Letter height: ≤50 km/h → 1.25 m; >50 km/h → 2.5 m", "அதிகபட்சம் 3 வார்த்தை; வெள்ளை நிறம்|Max 3 words; white colour", "STOP, SLOW, BUS, BUS LANE, KEEP CLEAR, SCHOOL, RIGHT TURN ONLY, EXIT ONLY, SPEED-25", "STOP வார்த்தை எல்லா வண்டியும் நிற்க வேண்டிய இடத்துல மட்டும்|Use STOP only where every vehicle must stop"], "IRC 35-1997 §12", "97", 55], ["busstop", "bus stop bus lane parking பஸ் ஸ்டாப் பார்க்கிங்", "பஸ் ஸ்டாப் / Parking", "Bus stop and parking", ["Bus stop bay நீளம் குறைந்தது 15 மீ; 2 மீ படிகளா 40 மீ வரை|Bus bay min 15 m, up to 40 m in 2 m steps", "BUS STOP எழுத்து; bay கோடு வெள்ளை 100 மி.மீ|BUS STOP word; bay line white 100 mm", "Parking தடை: கெர்ப் மேல தொடர்ச்சியான மஞ்சள் கோடு 100 மி.மீ|No parking: continuous yellow line 100 mm on the kerb", "Parking இடம்: வெள்ளை solid 100 மி.மீ கோடு|Parking bays: solid white lines 100 mm"], "IRC 35-1997 §11", "97", 51], ["kerb", "kerb object marking கெர்ப் பெயிண்ட் கருப்பு வெள்ளை island rotary", "கெர்ப் / பொருள் பெயிண்ட்", "Kerb and object marking", ["Island கெர்ப்: கருப்பு-வெள்ளை 500 மி.மீ பட்டை அல்லது chequer|Island kerbs: black-white 500 mm stripes or chequer", "Rotary நடு island: கருப்பு-மஞ்சள் 500 மி.மீ பட்டை|Rotary central island: black-yellow 500 mm stripes", "ரோட்டுல உள்ள தடை: குறைந்தது 5 மாற்று நிற பட்டை, 45° சாய்வு, ≥100 மி.மீ|Obstruction in road: at least 5 alternate stripes at 45°, ≥100 mm", "கம்பம் / மரம்: 1.25 மீ உயரம் வரை பெயிண்ட்|Poles / trees: paint up to 1.25 m height"], "IRC 35-1997 §13.2–13.3, §9.11", "97", 57], ["box", "box marking yellow keep clear பாக்ஸ் மார்க்கிங்", "பாக்ஸ் மார்க்கிங் (Keep clear)", "Box marking", ["மஞ்சள் குறுக்கு டையகனல் (45°), 100 மி.மீ கோடு|Yellow crossed diagonals at 45°, 100 mm lines", "இந்த பாக்ஸ்குள்ள வண்டி நிற்கக்கூடாது (பச்சை சிக்னல்லயும்)|Vehicles must not stop inside, even on green", "அளவு இடத்துக்கு ஏத்த மாதிரி|Size depends on site"], "IRC 35-1997 §9.12", "97", 43], ["tolerance", "tolerance அளவு பிழை தடிமன் projection", "அளவு பிழை (Tolerance)", "Tolerance", ["குறிப்பிட்ட அளவு 3 மீ-க்கு மேல்: ±5%|Specified dimension 3 m and more: ±5%", "0.3 மீ – 3 மீ: ±10%|0.30 m to 3.0 m: ±10%", "0.3 மீ-க்கு குறைவு: −10% முதல் +20%|Less than 0.30 m: −10% to +20%", "கோடு மேல்மட்டத்துல இருந்து அதிகபட்சம் 6 மி.மீ உயரம் (studs: 15 / 25 மி.மீ)|Line marking max 6 mm above surface (studs: 15 / 25 mm)"], "IRC 35-1997 §14", "97", 61], ["material", "material thermoplastic paint glass beads பெயிண்ட் மெட்டீரியல்", "மெட்டீரியல் (Paint / Thermoplastic)", "Materials", ["Paint IS:164-1981; சாதாரண paint-ஐ விட hot applied thermoplastic நல்லது (நீண்ட ஆயுள், நல்ல தெரிவு)|Paint to IS:164-1981; hot-applied thermoplastic gives better visibility and longer life", "இரவு தெரிய சிறு glass beads கலக்கணும்|Glass beads give retro-reflection at night", "புது ரோட்டு / resurfacing முடிஞ்சதும் உடனே மார்க்கிங் மறுபடி போடணும்|Re-lay markings immediately after resurfacing"], "IRC 35-1997 §5, §15; IRC 35-2015 §2", "97", 8]];
+  function gdCard(c,open){var b=c[4].map(function(x){var p=x.split("|");return "<li>"+es(LG==="en"&&p[1]?p[1]:p[0])+"</li>"}).join("");
+    var f=c[6]==="15"?"IRC-35-2015":"IRC-35-1997";
+    return '<details class="gc"'+(open?" open":"")+'><summary>'+es(LG==="en"?c[3]:c[2])+'</summary><ul>'+b+'</ul><div class="src">'+es(c[5])+'</div><a class="gl" target="_blank" rel="noopener" href="guide/'+f+'.pdf#page='+c[7]+'">📄 '+f.replace(/-/g," ")+' · '+L("பக்கம்","page")+' '+c[7]+'</a></details>'}
+  function gdRes(){var q=(g("gq").value||"").toLowerCase().trim(),t=q.split(/\s+/).filter(Boolean);
+    var r=GC.filter(function(c){var h=(c[1]+" "+c[2]+" "+c[3]+" "+c[4].join(" ")).toLowerCase();return t.every(function(w){return h.indexOf(w)>-1})});
+    g("gr").innerHTML=r.length?(t.length?'<div class="mut" style="margin-bottom:8px">'+r.length+L(" முடிவு"," result(s)")+'</div>':"")+r.map(function(c){return gdCard(c,t.length>0)}).join(""):'<div class="empty"><p>'+L("எதுவும் கிடைக்கல. வேற வார்த்தையில தேடுங்க","Nothing found. Try another word")+'</p></div>'}
+  function gdDraw(){
+    var ch=[["centre",L("சென்டர்","Centre")],["edge",L("எட்ஜ்","Edge")],["chevron",L("செவ்ரான்","Chevron")],["zebra",L("ஜீப்ரா","Zebra")],["stop",L("ஸ்டாப்","Stop")],["studs",L("ஸ்டட்ஸ்","Studs")],["yellow",L("மஞ்சள்","Yellow")],["speed",L("ஸ்பீட் பிரேக்கர்","Speed breaker")]];
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>📘</i><h2>'+X("வழிகாட்டி")+'</h2></div><div class="in wk"><input id="gq" placeholder="'+L("தேடு: சென்டர், எட்ஜ், செவ்ரான், ஜீப்ரா…","Search: centre, edge, chevron, zebra…")+'" autocomplete="off"><div class="chips">'+ch.map(function(x){return '<button data-q="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><div id="gr"></div>'+
+    '<div class="card"><h4>📄 '+L("முழு IRC புத்தகம்","Full IRC documents")+'</h4><a class="gl" target="_blank" rel="noopener" href="guide/IRC-35-2015.pdf">IRC 35-2015 · '+L("புதிய பதிப்பு, 156 பக்கம்","latest edition, 156 pages")+'</a><a class="gl" target="_blank" rel="noopener" href="guide/IRC-35-1997.pdf">IRC 35-1997 · '+L("பழைய பதிப்பு, 71 பக்கம்","older edition, 71 pages")+'</a></div></div>';
+    g("bk").onclick=function(){location.hash=""};g("gq").oninput=gdRes;
+    v.querySelector(".chips").onclick=function(e){var b=e.target.closest("button");if(b){g("gq").value=b.dataset.q;gdRes()}};gdRes()}
+  function wkDraw(){
+    var o=function(a,p){return (p?'<option value="">'+p+'</option>':"")+a.map(function(x){return '<option>'+x+'</option>'}).join("")};
+    var cf=function(id,ph){return '<input id="'+id+'" placeholder="'+ph+'">'};
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🚧</i><h2>வேலை · Work Log</h2></div><div class="in wk">'+
+    '<div class="card" id="ws"></div><div class="card"><input type="date" id="wd">'+
+    '<div class="r3"><input id="wn" placeholder="Nos" inputmode="decimal"><b>×</b><input id="wl" placeholder="Length (m)" inputmode="decimal"><b>×</b><input id="ww" placeholder="Width (m)" inputmode="decimal"></div>'+
+    '<input id="wm" placeholder="= m² (auto) — required" inputmode="decimal"><select id="wt">'+o(WT)+'</select><select id="wsd">'+o(SD,"Side (left / right)")+'</select>'+
+    '<div class="r2"><input id="wcf" placeholder="Chainage From"><input id="wct" placeholder="Chainage To"></div>'+
+    '<input id="wp" placeholder="Location / road name (optional)"><button class="gh" id="wg" style="margin-bottom:10px;padding:13px">📍 Get location by GPS</button>'+
+    '<div class="mut" style="margin:0 2px 6px">📝 '+L("ரிமார்க்ஸ் (PDF-ல Remarks column-ல வரும்)","Remarks (shown in the PDF)")+'</div><textarea id="wnote" rows="2" placeholder="'+L("உதா: re-marking, thermoplastic, night work…","e.g. re-marking, thermoplastic, night work…")+'"></textarea>'+
+    '<button class="add" id="wa">Add work</button><button class="gh" id="wc" hidden>Cancel edit</button><div class="msg" id="wmsg"></div></div>'+
+    '<div id="wl2"></div><div class="card"><h4>📄 Measurement Sheet PDF</h4><input type="date" id="sd">'+cf("cdiv","Division")+cf("cprj","Project Name")+cf("cwk","Worker name (optional, saved)")+
+    '<details><summary>Representative / Approved by</summary>'+cf("crep","Representative name")+cf("cmob","Mobile No")+cf("capr","Approved by (name)")+'</details>'+
+    '<button class="add" id="pb">⬇ Download Measurement Sheet</button><div class="msg" id="pmsg"></div></div></div>';
+    g("bk").onclick=function(){location.hash=""};
+    g("wd").value=g("sd").value=td();
+    [["cdiv","div"],["cprj","proj"],["cwk","wk"],["crep","rep"],["cmob","mob"],["capr","apr"]].forEach(function(a){g(a[0]).value=CF[a[1]]||"";g(a[0]).oninput=function(){CF[a[1]]=this.value;sv(WC,CF)}});
+    var ca=function(){var l=+g("wl").value,w=+g("ww").value;if(l>0&&w>0)g("wm").value=n2((+g("wn").value||1)*l*w)};
+    ["wn","wl","ww"].forEach(function(i){g(i).oninput=ca});
+    g("wg").onclick=function(){var b=this,t=b.textContent;if(!navigator.geolocation){b.textContent="GPS not available";setTimeout(function(){b.textContent=t},2500);return}
+      b.textContent="Locating…";navigator.geolocation.getCurrentPosition(function(p){g("wp").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);b.textContent=t},function(){b.textContent="GPS not available";setTimeout(function(){b.textContent=t},2500)},{enableHighAccuracy:true,timeout:12000})};
+    g("wa").onclick=function(){
+      var n=+g("wn").value||0,l=+g("wl").value||0,w=+g("ww").value||0,m=+g("wm").value||0;
+      if(!(m>0)){msg("wmsg","Enter m² or Nos × Length × Width");return}
+      var r={id:ED||Date.now(),d:g("wd").value||td(),nos:n,len:l,wid:w,m2:n2(m),t:g("wt").value,sd:g("wsd").value,cf:g("wcf").value.trim(),ct:g("wct").value.trim(),pl:g("wp").value.trim(),nt:g("wnote").value.trim()};
+      if(ED)WL=WL.map(function(x){return x.id==ED?r:x});else WL.push(r);
+      sv(WK,WL);clr();wkRef();msg("wmsg","Saved ✓")};
+    g("wc").onclick=clr;
+    g("wl2").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+      if(b.dataset.e){var r=WL.filter(function(x){return x.id==b.dataset.e})[0];if(r)fill(r)}
+      else if(b.dataset.d){if(b.dataset.s){WL=WL.filter(function(x){return x.id!=b.dataset.d});sv(WK,WL);wkRef()}
+        else{b.dataset.s=1;b.textContent="Sure?";setTimeout(function(){if(b.isConnected){delete b.dataset.s;b.textContent="Delete"}},3000)}}};
+    g("pb").onclick=function(){var b=this,t=b.textContent;if(b.dataset.b)return;b.dataset.b=1;b.textContent="Preparing…";
+      mkPdf(g("sd").value||td()).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})};
+    wkRef()}
+  function msg(i,t){var e=g(i);if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=""},3500)}
+  function clr(){ED=null;["wn","wl","ww","wm","wcf","wct","wp","wnote"].forEach(function(i){g(i).value=""});g("wsd").value="";g("wt").selectedIndex=0;g("wd").value=td();g("wa").textContent="Add work";g("wc").hidden=true}
+  function fill(r){ED=r.id;g("wd").value=r.d;g("wn").value=r.nos||"";g("wl").value=r.len||"";g("ww").value=r.wid||"";g("wm").value=r.m2;g("wt").value=r.t;g("wsd").value=r.sd||"";g("wcf").value=r.cf;g("wct").value=r.ct;g("wp").value=r.pl;g("wnote").value=r.nt;g("wa").textContent="Update work";g("wc").hidden=false;g("wd").scrollIntoView({block:"center"})}
+  function wkRef(){
+    var t=0,by={},gr={};WL.forEach(function(r){t+=r.m2;by[r.t]=(by[r.t]||0)+r.m2;(gr[r.d]=gr[r.d]||[]).push(r)});
+    g("ws").innerHTML='<div class="big">'+n2(t)+' m²</div><div class="mut">Total '+WL.length+' entries</div>'+Object.keys(by).map(function(k){return '<div style="margin-top:6px">'+es(k)+': <b>'+n2(by[k])+' m²</b></div>'}).join("");
+    g("wl2").innerHTML=WL.length?Object.keys(gr).sort().reverse().map(function(d){var s=0;gr[d].forEach(function(r){s+=r.m2});
+      return '<div class="dh"><b>'+fm(d)+'</b> · '+n2(s)+' m²</div>'+gr[d].slice().reverse().map(function(r){
+        var l=[es(r.t)+(r.pl?" – "+es(r.pl):"")];if(r.cf||r.ct)l.push("CH "+es(r.cf)+" → "+es(r.ct));if(r.len||r.wid)l.push((r.nos||1)+"×"+(r.len||0)+"×"+(r.wid||0)+" m");
+        return '<div class="it"><div><b class="m">'+n2(r.m2)+' m²</b><div class="mut">'+l.join(" · ")+'</div>'+(r.nt?'<div class="mut">📝 '+es(r.nt)+'</div>':"")+'</div><div class="ac"><button class="gh" data-e="'+r.id+'">✏️</button><button class="gh" data-d="'+r.id+'">Delete</button></div></div>'}).join("")}).join(""):'<div class="mut" style="text-align:center;margin:14px">No work entries yet</div>'}
+  /* measurement sheet: drawn on canvas, wrapped into a PDF, no libraries */
+  function pageCv(rows,date,pg,np,dq){
+    var S=2,cv=document.createElement("canvas");cv.width=1122*S;cv.height=794*S;var c=cv.getContext("2d");c.scale(S,S);
+    c.fillStyle="#fff";c.fillRect(0,0,1122,794);c.fillStyle="#000";c.strokeStyle="#000";
+    var F='"Noto Sans Tamil",system-ui,sans-serif';
+    function tx(t,x,y,a,sz,mw){sz=sz||15;t=String(t==null?"":t);c.font="700 "+sz+"px "+F;while(mw&&c.measureText(t).width>mw&&sz>8){sz--;c.font="700 "+sz+"px "+F}c.textAlign=a||"left";c.textBaseline="middle";c.fillText(t,x,y)}
+    function bx(a,b,y0,y1){c.lineWidth=1.5;c.strokeRect(a,y0,b-a,y1-y0)}
+    var Wd=[46,70,70,55,55,230,100,90,90,100,160],X=[28];Wd.forEach(function(w){X.push(X[X.length-1]+w)});
+    c.lineWidth=2.5;c.strokeRect(28,28,1066,738);
+    tx("MEASUREMENT SHEET",561,41,"center",17);tx("Division : "+(CF.div||""),830,41,"left",15,255);
+    tx("Project Name : "+(CF.proj||""),38,67,"left",15,700);tx("Work :        Road marking",38,93,"left");tx("Worker : "+(CF.wk||""),830,67,"left",15,255);tx("Date : "+fm(date),830,93,"left");
+    var y0=106,H=26,RH=26;
+    [[0,1,0,2,"S.|No"],[1,3,0,1,"Chainage"],[3,5,0,1,"Side"],[5,6,0,2,"Work"],[6,7,0,2,"Quantity in|Nos/Strips"],[7,8,0,2,"Length in|Mts."],[8,9,0,2,"Width in|Mts."],[9,10,0,2,"Quality in|M2"],[10,11,0,2,"Remarks"],[1,2,1,2,"From"],[2,3,1,2,"To"],[3,4,1,2,"Lhs"],[4,5,1,2,"Rhs"]].forEach(function(h){
+      var a=X[h[0]],b=X[h[1]],ya=y0+h[2]*H,yb=y0+h[3]*H,L=h[4].split("|");bx(a,b,ya,yb);
+      L.forEach(function(t,i){tx(t,(a+b)/2,(ya+yb)/2+(i-(L.length-1)/2)*16,"center",14,b-a-6)})});
+    var ys=y0+2*H,sm=0;
+    for(var i=0;i<16;i++){var r=rows[i],y=ys+i*RH,k=pg*16+i+1,cells;
+      if(r){sm+=r.m2;var s=r.sd||"",bo=/both/i.test(s),lf=bo||/left/i.test(s),rt=bo||/right/i.test(s);
+        cells=[k,r.cf,r.ct,lf?"✓":"",rt?"✓":"",r.t+(r.pl?" – "+r.pl:""),r.nos||"",r.len||"",r.wid||"",n2(r.m2),(/middle/i.test(s)?"Mid. ":"")+(r.nt||"")]}
+      else cells=[k,"","","","","","","","","",""];
+      cells.forEach(function(t,j){bx(X[j],X[j+1],y,y+RH);var l=j===5||j===10,mw=Wd[j]-10;
+        if(j===10&&t){c.font="700 14px "+F;if(c.measureText(String(t)).width>mw){
+          var s2=String(t),w2=s2.split(" "),a1="",i2=0,rest="";c.font="700 11px "+F;
+          while(i2<w2.length&&c.measureText((a1?a1+" ":"")+w2[i2]).width<=mw){a1=(a1?a1+" ":"")+w2[i2];i2++}
+          if(!a1){var k2=0;while(k2<s2.length&&c.measureText(s2.slice(0,k2+1)).width<=mw)k2++;a1=s2.slice(0,k2);rest=s2.slice(k2)}else rest=w2.slice(i2).join(" ");
+          tx(a1,X[j]+5,y+8,"left",11,mw);tx(rest,X[j]+5,y+19,"left",11,mw);return}}
+        tx(t,l?X[j]+5:(X[j]+X[j+1])/2,y+RH/2,l?"left":"center",14,mw)})}
+    var yt=ys+16*RH;
+    function tot(y,lb,val){bx(X[0],X[7],y,y+RH);bx(X[7],X[9],y,y+RH);bx(X[9],X[10],y,y+RH);bx(X[10],X[11],y,y+RH);tx(lb,X[9]-8,y+RH/2,"right");tx(n2(val),(X[9]+X[10])/2,y+RH/2,"center")}
+    tot(yt,"TOTAL",sm);var ye=yt+RH;if(np>1&&pg===np-1){tot(ye,"DAY TOTAL",dq);ye+=RH}
+    var fy=ye+22;
+    ["Prepared :","Representative","Name : "+(CF.rep||""),"Mobile No : "+(CF.mob||"")].forEach(function(t,i){tx(t,38,fy+i*22,"left",15,500)});
+    tx("Approved by :",830,fy,"left");tx("Name : "+(CF.apr||""),830,fy+66,"left",15,255);
+    return cv}
+  function pdfBlob(js,w,h){
+    var P=[],O=[],n=0,E=new TextEncoder(),N=3+3*js.length;
+    function pu(x){var b=typeof x==="string"?E.encode(x):x;P.push(b);n+=b.length}
+    function ob(i,b){O[i]=n;pu(i+" 0 obj\n"+b+"\nendobj\n")}
+    pu("%PDF-1.4\n");ob(1,"<</Type/Catalog/Pages 2 0 R>>");
+    ob(2,"<</Type/Pages/Count "+js.length+"/Kids["+js.map(function(_,i){return (3+3*i)+" 0 R"}).join(" ")+"]>>");
+    js.forEach(function(b,i){var a=3+3*i,ct="q 842 0 0 595 0 0 cm /Im0 Do Q";
+      ob(a,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</Im0 "+(a+2)+" 0 R>>>>/Contents "+(a+1)+" 0 R>>");
+      ob(a+1,"<</Length "+ct.length+">>\nstream\n"+ct+"\nendstream");
+      O[a+2]=n;pu((a+2)+" 0 obj\n<</Type/XObject/Subtype/Image/Width "+w+"/Height "+h+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+b.length+">>\nstream\n");pu(b);pu("\nendstream\nendobj\n")});
+    var x=n;pu("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)pu(("0000000000"+O[i]).slice(-10)+" 00000 n \n");
+    pu("trailer\n<</Size "+N+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");
+    return new Blob(P,{type:"application/pdf"})}
+  async function mkPdf(date){
+    try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
+    var L=WL.filter(function(r){return r.d===date}),np=Math.max(1,Math.ceil(L.length/16)),dq=0,js=[],cv;L.forEach(function(r){dq+=r.m2});
+    for(var p=0;p<np;p++){cv=pageCv(L.slice(p*16,p*16+16),date,p,np,dq);var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+    var pdf=pdfBlob(js,cv.width,cv.height),fn="measurement-sheet-"+date+".pdf";
+    if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(String(f.result).split(",")[1])};f.onerror=rej;f.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed");return}
+    if(await getDL()){await DL.save({filename:fn,data:pdf});return}
+    throw {code:"nodl"}}
+  var v=document.getElementById("view"),pt=null;
+  function draw(n){
+    var d=S[n];
+    v.style.setProperty("--tc",d.c);v.style.setProperty("--tt",d.k);
+    if(n==="work"){wkDraw();return}
+    if(n==="attendance"){atDraw();return}
+    if(n==="guide"){gdDraw();return}
+    if(n==="material"){mtDraw();return}
+    if(n==="account"){acDraw();return}
+    if(n==="expense"){xpDraw();return}
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="திரும்பு">←</button><i>'+d.i+'</i><h2>'+X(d.t)+'</h2></div>'+
+      '<div class="in"><div class="stats">'+d.s.map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+X(x[0])+'</span></div>'}).join("")+'</div>'+
+      '<div class="empty"><p>'+X(d.e)+'</p><button class="add">'+X(d.b)+'</button></div></div>';
+    document.getElementById("bk").onclick=function(){location.hash=""};
+  }
+  function route(){
+    var n=location.hash.slice(1);
+    if(S[n]){
+      v.scrollTop=0;draw(n);
+      var x=pt?pt.x:innerWidth/2,y=pt?pt.y:innerHeight/2;
+      v.style.transition="none";v.style.clipPath="circle(0px at "+x+"px "+y+"px)";
+      void v.offsetWidth;v.style.transition="";
+      v.classList.add("on");
+      v.style.clipPath="circle("+Math.hypot(innerWidth,innerHeight)+"px at "+x+"px "+y+"px)";
+    }else{
+      var x2=pt?pt.x:innerWidth/2,y2=pt?pt.y:innerHeight/2;
+      v.style.clipPath="circle(0px at "+x2+"px "+y2+"px)";
+      v.classList.remove("on");
+    }
+  }
+  document.querySelector(".round").addEventListener("click",function(e){
+    var a=e.target.closest(".btn,.hub");if(!a)return;
+    var r=a.getBoundingClientRect();pt={x:r.left+r.width/2,y:r.top+r.height/2};
+  });
+  addEventListener("hashchange",route);
+  var w=document.getElementById("wel");
+  document.getElementById("go").onclick=function(){w.hidden=true};
+  if(S[location.hash.slice(1)]){w.hidden=true}
+  g("lg").onclick=function(){LG=LG==="en"?"ta":"en";sv("rm_lang",LG);applyLang()};
+  applyLang();route();
+})();
+</script>
+<script>
+(function(){
+var cv=document.getElementById("bgc"),c=cv.getContext("2d"),vw=document.getElementById("view"),W,H,dp,hz,sg,N=66,SP=4.5,C0=.0022,pos=0,lt=0,tm=.6,fl=0,vs=[],sd=false;
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(RM)SP=0;
+var TW=[["திருவள்ளூர்","Thiruvallur",12],["சென்னை","Chennai",45],["செங்கல்பட்டு","Chengalpattu",56],["காஞ்சிபுரம்","Kanchipuram",40],["ராணிப்பேட்டை","Ranipet",65],["வேலூர்","Vellore",25],["திருப்பத்தூர்","Tirupattur",85],["கிருஷ்ணகிரி","Krishnagiri",55],["தர்மபுரி","Dharmapuri",50],["சேலம் புறவழிச்சாலை","Salem Bypass",55],["சேலம்","Salem",10],["நாமக்கல்","Namakkal",55],["கரூர்","Karur",55],["ஈரோடு","Erode",65],["திருப்பூர்","Tiruppur",55],["கோயம்புத்தூர்","Coimbatore",50],["நீலகிரி (ஊட்டி)","Nilgiris",85],["திண்டுக்கல்","Dindigul",230],["தேனி","Theni",75],["மதுரை புறவழிச்சாலை","Madurai Bypass",65],["மதுரை","Madurai",10],["விருதுநகர்","Virudhunagar",50],["தென்காசி","Tenkasi",90],["திருநெல்வேலி","Tirunelveli",55],["கன்னியாகுமரி","Kanyakumari",85],["தூத்துக்குடி","Thoothukudi",130],["ராமநாதபுரம்","Ramanathapuram",130],["சிவகங்கை","Sivaganga",90],["புதுக்கோட்டை","Pudukkottai",70],["திருச்சி புறவழிச்சாலை","Trichy Bypass",45],["திருச்சி","Tiruchirappalli",10],["பெரம்பலூர்","Perambalur",60],["அரியலூர்","Ariyalur",45],["தஞ்சாவூர்","Thanjavur",65],["திருவாரூர்","Tiruvarur",55],["நாகப்பட்டினம்","Nagapattinam",30],["மயிலாடுதுறை","Mayiladuthurai",45],["கடலூர்","Cuddalore",90],["விழுப்புரம்","Villupuram",40],["கள்ளக்குறிச்சி","Kallakurichi",55],["திருவண்ணாமலை","Tiruvannamalai",70]];
+var CO=["#c62828","#1565c0","#f9a825","#2e7d32","#f4f4f4","#6a1b9a","#ef6c00","#0097a7","#8d6e63","#37474f"];
+var VT={
+car:{w:.56,a:.6,p:[[0,.24,1,.32,"C",.08],[.14,.02,.72,.3,"C",.14],[.2,.07,.6,.2,"G",.06],[.05,.5,.2,.1,"K",.03],[.75,.5,.2,.1,"K",.03],[.04,.32,.15,.08,"L",.03],[.81,.32,.15,.08,"L",.03],[.38,.42,.24,.07,"P",.01]]},
+bus:{w:.8,a:1.1,p:[[0,.02,1,.86,"C",.05],[.07,.1,.86,.3,"G",.04],[0,.52,1,.06,"W",0],[.25,.03,.5,.05,"Y",.01,"f"],[0,.8,1,.07,"K",0],[.06,.86,.2,.14,"K",.03],[.74,.86,.2,.14,"K",.03],[.04,.66,.12,.07,"L",.02],[.84,.66,.12,.07,"L",.02],[.4,.68,.2,.06,"P",.01]]},
+lorry:{w:.78,a:1.05,p:[[0,0,1,.72,"C",.03,"r"],[0,.3,1,.05,"K",0,"r"],[.1,.1,.8,.62,"C",.06,"f"],[.17,.16,.66,.24,"G",.04,"f"],[.2,.5,.6,.14,"K",.02,"f"],[0,.72,1,.08,"K",0],[.04,.8,.22,.2,"K",.04],[.74,.8,.22,.2,"K",.04],[.04,.64,.12,.07,"L",.02],[.84,.64,.12,.07,"L",.02],[.4,.66,.2,.06,"P",.01]]},
+auto:{w:.42,a:.92,p:[[.1,0,.8,.2,"K",.2],[.08,.16,.84,.5,"Y",.1],[.2,.22,.6,.16,"G",.04],[.1,.5,.1,.07,"L",.02],[.8,.5,.1,.07,"L",.02],[.1,.66,.16,.3,"K",.03,"r"],[.74,.66,.16,.3,"K",.03,"r"],[.4,.68,.2,.28,"K",.03,"f"],[.38,.56,.24,.06,"P",.01,"r"]]},
+bike:{w:.26,a:1.35,p:[[.3,.14,.4,.46,"C",.18],[.34,0,.32,.2,"K",-1],[.1,.3,.8,.05,"K",.02,"f"],[.42,.6,.16,.4,"K",.05],[.4,.5,.2,.07,"L",.02]]},
+cycle:{w:.22,a:1.3,p:[[.3,.1,.4,.45,"C",.18],[.34,0,.32,.2,"K",-1],[.44,.55,.12,.45,"K",.05]]},
+tractor:{w:.7,a:.95,p:[[0,.06,1,.5,"C",.03,"r"],[.2,.2,.6,.3,"C",.05,"f"],[.3,.05,.4,.25,"G",.04,"f"],[0,.35,.22,.65,"K",.08],[.78,.35,.22,.65,"K",.08],[.06,.5,.12,.07,"L",.02],[.82,.5,.12,.07,"L",.02]]}};
+var MIX=["bike","bike","bike","auto","auto","auto","car","car","car","bus","bus","lorry","lorry","cycle","tractor"];
+function rs(){dp=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dp;cv.height=H*dp;c.setTransform(dp,0,0,dp,0,0);hz=H*.34;
+ sg=c.createLinearGradient(0,0,0,hz);sg.addColorStop(0,"#27345a");sg.addColorStop(.6,"#a0718a");sg.addColorStop(.88,"#ef9a5c");sg.addColorStop(1,"#f9c77f")}
+addEventListener("resize",rs);rs();
+function cu(k){var e=Math.max(0,1.25*Math.sin(k/210)-.2),b=Math.max(0,Math.sin(k/530+1.7)-.55)*2.2;return (e+b)*(3.2*Math.sin(k/46)+1.4*Math.sin(k/19+1))}
+function dv(t,col,fr,x,y,w){var T=VT[t],h=T.a*w;c.save();c.translate(x-w/2,y-h);c.scale(w,w);
+ c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(.5,T.a,.6,.05,0,0,7);c.fill();
+ T.p.forEach(function(q){if(q[6]&&q[6]!==(fr?"f":"r"))return;var f=q[4];
+  c.fillStyle=f==="C"?col:f==="G"?"#1f3a4a":f==="L"?(fr?"#fff7c8":"#ff2a2a"):f==="K"?"#161616":f==="Y"?"#f6c500":f==="W"?"#f2f2f2":"#efe3a0";
+  c.beginPath();if(q[5]<0)c.ellipse(q[0]+q[2]/2,q[1]+q[3]/2,q[2]/2,q[3]/2,0,0,7);else if(c.roundRect)c.roundRect(q[0],q[1],q[2],q[3],q[5]);else c.rect(q[0],q[1],q[2],q[3]);c.fill()});
+ c.restore()}
+function palm(x,y,h){if(h<5)return;var l=x>W/2?-.12:.12;c.strokeStyle="#4a3524";c.lineWidth=Math.max(1,h*.07);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*h*.6,y-h*.5,x+l*h,y-h);c.stroke();
+ c.strokeStyle="#1f5a28";c.lineWidth=Math.max(1,h*.05);var tx=x+l*h,ty=y-h;for(var i=0;i<7;i++){var a=-3.1+i*.52;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+Math.cos(a)*h*.3,ty+Math.sin(a)*h*.3-h*.1,tx+Math.cos(a)*h*.5,ty+Math.sin(a)*h*.4+h*.1);c.stroke()}}
+function board(x,y,hr,T){if(hr<30)return;var u=hr,bw=1.7*u,bh=.95*u;c.fillStyle="#555";c.fillRect(x-bw*.4,y-1.1*u,u*.05,1.1*u);c.fillRect(x+bw*.4,y-1.1*u,u*.05,1.1*u);
+ c.fillStyle="#0b6b3a";c.strokeStyle="#fff";c.lineWidth=Math.max(1,u*.03);c.beginPath();if(c.roundRect)c.roundRect(x-bw/2,y-1.1*u-bh,bw,bh,u*.06);else c.rect(x-bw/2,y-1.1*u-bh,bw,bh);c.fill();c.stroke();
+ c.fillStyle="#fff";c.textAlign="center";c.font="700 "+u*.3+"px 'Noto Sans Tamil',sans-serif";c.fillText(T[0],x,y-1.1*u-bh*.62,bw*.9);
+ c.font="600 "+u*.19+"px system-ui,sans-serif";c.fillText(T[1]+"  ➜",x,y-1.1*u-bh*.38,bw*.9);c.fillStyle="#ffd54a";c.font="700 "+u*.2+"px system-ui,sans-serif";c.fillText(T[2]+" km",x,y-1.1*u-bh*.14)}
+function gop(x,y,s){c.fillStyle="#5b3a4a";var w=24*s,i;for(i=0;i<6;i++){c.fillRect(x-w/2,y-(i+1)*4*s,w,4*s);w-=3.2*s}c.fillRect(x-w/2,y-30*s,w,4*s);c.fillRect(x-1*s,y-36*s,2*s,6*s)}
+function fr(ts){
+ requestAnimationFrame(fr);var dt=Math.min((ts-lt)/1000||0,.05);lt=ts;
+ if(document.hidden||vw.classList.contains("on"))return;
+ if(RM&&fl)return;fl=1;
+ pos+=SP*dt;var base=Math.floor(pos),pc=pos-base,n,k,Lx=[],Ly=[],Lh=[],wx=0,dw=-cu(base)*pc*C0;
+ for(n=0;n<=N;n++){var z=n+1-pc;wx+=dw;dw+=cu(base+n+1)*C0;Lh[n]=W*.46/z;Ly[n]=hz+(H-hz)/z;Lx[n]=W/2+wx*Lh[n]}
+ c.fillStyle=sg;c.fillRect(0,0,W,hz+1);
+ var sx=W/2+(Lx[N]-W/2)*.6,rg=c.createRadialGradient(sx,hz,0,sx,hz,H*.35);rg.addColorStop(0,"rgba(255,230,160,.95)");rg.addColorStop(.3,"rgba(255,170,90,.45)");rg.addColorStop(1,"rgba(255,150,80,0)");c.fillStyle=rg;c.fillRect(0,0,W,hz+1);
+ c.fillStyle="#6d5568";c.beginPath();c.moveTo(0,hz);for(var q=0;q<=W;q+=20)c.lineTo(q,hz-10-8*Math.sin(q/55+Lx[N]/90)-5*Math.sin(q/23));c.lineTo(W,hz);c.fill();
+ gop(W/2+(Lx[N]-W/2)*.9+W*.18,hz,1.1);
+ for(n=N-1;n>=0;n--){k=base+n+1;var yA=Ly[n+1],yB=Ly[n],xa=Lx[n+1],xb=Lx[n],ha=Lh[n+1],hb=Lh[n];
+  c.fillStyle=(k>>2)&1?"#74903c":"#6a8636";c.fillRect(0,yA,W,yB-yA+1);
+  function qd(f,o1,o2){c.fillStyle=f;c.beginPath();c.moveTo(xa+o1*ha,yA);c.lineTo(xa+o2*ha,yA);c.lineTo(xb+o2*hb,yB);c.lineTo(xb+o1*hb,yB);c.fill()}
+  qd((k>>2)&1?"#4b4852":"#46434d",-1,1);qd("#f4f1ea",-1,-.93);qd("#f4f1ea",.93,1);
+  if(k%4<2)qd("#f2b705",-.025,.025)}
+ var fg=c.createLinearGradient(0,hz-6,0,hz+H*.22);fg.addColorStop(0,"rgba(249,199,127,.8)");fg.addColorStop(1,"rgba(249,199,127,0)");c.fillStyle=fg;c.fillRect(0,hz-6,W,H*.22);
+ var sp=[];
+ for(n=0;n<N;n++){k=base+n+1;
+  if(k%4===0)sp.push({z:n+1-pc,t:0,x:-1.55-(k*7%5)/12,n:n});
+  if(k%4===2)sp.push({z:n+1-pc,t:0,x:1.55+(k*5%5)/12,n:n});
+  if(k%90===25)sp.push({z:n+1-pc,t:1,x:-1.75,n:n,T:TW[Math.floor(k/90)%TW.length]})}
+ tm-=dt;if(tm<=0&&!RM){tm=1.6+Math.random()*2.4;sd=!sd;var on=sd,t=MIX[Math.floor(Math.random()*MIX.length)];
+  vs.push({P:pos+N-2,v:on?-SP*(.45+Math.random()*.5):SP*(.3+Math.random()*.5)*((t==="cycle"||t==="tractor")?.55:1),ln:on?.5:-.5,t:t,col:CO[Math.floor(Math.random()*CO.length)],f:on})}
+ vs=vs.filter(function(o){o.P+=o.v*dt;return o.P-pos>.55&&o.P-pos<N+8});
+ vs.forEach(function(o){var f=o.P-base-1,i=Math.floor(f);if(i<0||i+1>N)return;var t=f-i;
+  sp.push({z:o.P-pos,t:2,o:o,x:o.ln,cx:Lx[i]+t*(Lx[i+1]-Lx[i]),hr:Lh[i]+t*(Lh[i+1]-Lh[i]),y:Ly[i]+t*(Ly[i+1]-Ly[i])})});
+ sp.sort(function(a,b){return b.z-a.z});
+ sp.forEach(function(o){var cx,hr,y;if(o.t===2){cx=o.cx;hr=o.hr;y=o.y}else{cx=Lx[o.n];hr=Lh[o.n];y=Ly[o.n]}
+  var X=cx+o.x*hr;if(o.t===0)palm(X,y,hr*1.5);else if(o.t===1)board(X,y,hr,o.T);else dv(o.o.t,o.o.col,o.o.f,X,y,VT[o.o.t].w*hr*(o.o.t==="bike"||o.o.t==="cycle"?1.5:1))});
+ var cur=pos<25?-1:Math.floor((pos-25)/90)%TW.length,xs=[],tot=0,WN=[],j2,WL=3;c.font="600 12px 'Noto Sans Tamil',sans-serif";
+ for(j2=0;j2<WL;j2++)WN.push(((cur<0?0:cur)+j2)%TW.length);
+ WN.forEach(function(ix,i){var m=c.measureText(TW[ix][0]+(i<WL-1?" ➜ ":"")).width;xs.push(m);tot+=m});var X0=(W-tot)/2;c.textAlign="left";c.shadowColor="rgba(0,0,0,.7)";c.shadowBlur=4;
+ WN.forEach(function(ix,i){c.fillStyle=(i===0&&cur>=0)?"#ffd54a":"rgba(255,255,255,.8)";c.fillText(TW[ix][0]+(i<WL-1?" ➜ ":""),X0,22);X0+=xs[i]});c.shadowBlur=0}
+requestAnimationFrame(fr)})();
+</script>
+</body>
+</html>
