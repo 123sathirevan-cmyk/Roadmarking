@@ -5,6 +5,7 @@
 <title>திருவள்ளூர் ரோட் மார்க்கிங்</title>
 <meta name="claude:search" content="Tamil-language home screen for a road marking contractor in Thiruvallur. Five round road-sign style buttons sit around a roundabout: work, attendance, material, accounts and expense tracker. Tapping a button opens that section. Dark asphalt look with a yellow dashed lane ring; also known as a work tracker or site management dashboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&display=swap">
@@ -24,6 +25,7 @@ html,body{margin:0;height:100%}
 body{font-family:var(--ff);color:var(--ink);background:none;overflow-x:hidden}
 html{background:#26324f}
 .home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px 0}
+.app-logo{width:clamp(88px,24vw,132px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:24px;border:3px solid #f2b705;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 h1{margin:0;text-align:center;font-size:1.15rem;font-weight:800;letter-spacing:.2px;padding:0 16px}
 .sub{margin:-12px 0 0;color:var(--mut);font-size:.8rem;text-align:center}
 .round{position:relative;width:min(92vw,400px);aspect-ratio:1}
@@ -120,6 +122,7 @@ h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}
 <button class="lg" id="lg" aria-label="Language"></button>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <main class="home">
+  <img src="logo.png" alt="திருவள்ளூர் ரோட் மார்க்கிங் லோகோ" style="width:min(34vw,150px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:26px;border:3px solid #f2b705;box-shadow:0 5px 18px rgba(0,0,0,.45)">
   <h1>திருவள்ளூர் ரோட் மார்க்கிங் ஒர்க்கர்ஸ்</h1>
   <p class="sub">ஒரு வட்டத்தில் எல்லா வேலையும்</p>
   <nav class="round" aria-label="முதன்மை பட்டியல்">
@@ -513,77 +516,79 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var o=function(a,p){return (p?'<option value="">'+p+'</option>':"")+a.map(function(x){return '<option>'+x+'</option>'}).join("")};
     var cf=function(id,ph){return '<input id="'+id+'" placeholder="'+ph+'">'};
     v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🚧</i><h2>வேலை · Work Log</h2></div><div class="in wk">'+
-    '<div class="card" id="ws"></div><div class="card"><input type="date" id="wd">'+
+    '<div class="card" id="ws"></div><div class="card"><select id="wco"><option value="">'+L("கம்பெனி தேர்வு செய்","Select company")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><input type="date" id="wd">'+
     '<div class="r3"><input id="wn" placeholder="Nos" inputmode="decimal"><b>×</b><input id="wl" placeholder="Length (m)" inputmode="decimal"><b>×</b><input id="ww" placeholder="Width (m)" inputmode="decimal"></div>'+
-    '<input id="wm" placeholder="= m² (auto) — required" inputmode="decimal"><select id="wt">'+o(WT)+'</select><select id="wsd">'+o(SD,"Side (left / right)")+'</select>'+
+    '<input id="wm" placeholder="= m² (auto) — required" inputmode="decimal"><div class="r2"><input id="wrt" placeholder="Rate ₹ / m²" inputmode="decimal"><input id="wam" placeholder="Amount ₹ (auto)" readonly></div><select id="wt">'+o(WT)+'</select><select id="wsd">'+o(SD,"Side (left / right)")+'</select>'+
     '<div class="r2"><input id="wcf" placeholder="Chainage From"><input id="wct" placeholder="Chainage To"></div>'+
     '<input id="wp" placeholder="Location / road name (optional)"><button class="gh" id="wg" style="margin-bottom:10px;padding:13px">📍 Get location by GPS</button>'+
     '<div class="mut" style="margin:0 2px 6px">📝 '+L("ரிமார்க்ஸ் (PDF-ல Remarks column-ல வரும்)","Remarks (shown in the PDF)")+'</div><textarea id="wnote" rows="2" placeholder="'+L("உதா: re-marking, thermoplastic, night work…","e.g. re-marking, thermoplastic, night work…")+'"></textarea>'+
     '<button class="add" id="wa">Add work</button><button class="gh" id="wc" hidden>Cancel edit</button><div class="msg" id="wmsg"></div></div>'+
-    '<div id="wl2"></div><div class="card"><h4>📄 Measurement Sheet PDF</h4><input type="date" id="sd">'+cf("cdiv","Division")+cf("cprj","Project Name")+cf("cwk","Worker name (optional, saved)")+
+    '<div id="wl2"></div><div class="card"><h4>📄 Measurement Sheet PDF</h4><select id="sco"><option value="">'+L("அனைத்து கம்பெனிகள்","All companies")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><div class="r2"><input type="date" id="sf" aria-label="From date"><input type="date" id="st" aria-label="To date"></div>'+cf("cdiv","Division")+cf("cprj","Project Name")+cf("cwk","Worker name (optional, saved)")+
     '<details><summary>Representative / Approved by</summary>'+cf("crep","Representative name")+cf("cmob","Mobile No")+cf("capr","Approved by (name)")+'</details>'+
     '<button class="add" id="pb">⬇ Download Measurement Sheet</button><div class="msg" id="pmsg"></div></div></div>';
     g("bk").onclick=function(){location.hash=""};
-    g("wd").value=g("sd").value=td();
+    g("wd").value=td();g("sf").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);g("st").value=td();
     [["cdiv","div"],["cprj","proj"],["cwk","wk"],["crep","rep"],["cmob","mob"],["capr","apr"]].forEach(function(a){g(a[0]).value=CF[a[1]]||"";g(a[0]).oninput=function(){CF[a[1]]=this.value;sv(WC,CF)}});
     var ca=function(){var l=+g("wl").value,w=+g("ww").value;if(l>0&&w>0)g("wm").value=n2((+g("wn").value||1)*l*w)};
-    ["wn","wl","ww"].forEach(function(i){g(i).oninput=ca});
+    ["wn","wl","ww"].forEach(function(i){g(i).oninput=function(){ca();g("wam").value=n2((+g("wm").value||0)*(+g("wrt").value||0))}});["wm","wrt"].forEach(function(i){g(i).oninput=function(){g("wam").value=n2((+g("wm").value||0)*(+g("wrt").value||0))}});g("wco").onchange=function(){var c=acById(this.value);if(c&&c.lr)g("wrt").value=c.lr;g("wam").value=n2((+g("wm").value||0)*(+g("wrt").value||0))};
     g("wg").onclick=function(){var b=this,t=b.textContent;if(!navigator.geolocation){b.textContent="GPS not available";setTimeout(function(){b.textContent=t},2500);return}
       b.textContent="Locating…";navigator.geolocation.getCurrentPosition(function(p){g("wp").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);b.textContent=t},function(){b.textContent="GPS not available";setTimeout(function(){b.textContent=t},2500)},{enableHighAccuracy:true,timeout:12000})};
     g("wa").onclick=function(){
       var n=+g("wn").value||0,l=+g("wl").value||0,w=+g("ww").value||0,m=+g("wm").value||0;
       if(!(m>0)){msg("wmsg","Enter m² or Nos × Length × Width");return}
-      var r={id:ED||Date.now(),d:g("wd").value||td(),nos:n,len:l,wid:w,m2:n2(m),t:g("wt").value,sd:g("wsd").value,cf:g("wcf").value.trim(),ct:g("wct").value.trim(),pl:g("wp").value.trim(),nt:g("wnote").value.trim()};
+      var co=g("wco").value,rt=+g("wrt").value||0;if(!co){msg("wmsg",L("கம்பெனி தேர்வு செய்யவும்","Select a company"));return}if(!(rt>0)){msg("wmsg",L("ரேட் உள்ளிடவும்","Enter rate"));return}
+      var r={id:ED||Date.now(),companyId:co,rate:rt,amount:n2(m*rt),d:g("wd").value||td(),nos:n,len:l,wid:w,m2:n2(m),t:g("wt").value,sd:g("wsd").value,cf:g("wcf").value.trim(),ct:g("wct").value.trim(),pl:g("wp").value.trim(),nt:g("wnote").value.trim()};
       if(ED)WL=WL.map(function(x){return x.id==ED?r:x});else WL.push(r);
+      AC.forEach(function(c){c.w=(c.w||[]).filter(function(x){return x.workId!=r.id})});var ac=acById(co);if(ac){ac.w=ac.w||[];ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.nt||r.t}) ;acv()}
       sv(WK,WL);clr();wkRef();msg("wmsg","Saved ✓")};
     g("wc").onclick=clr;
     g("wl2").onclick=function(e){var b=e.target.closest("button");if(!b)return;
       if(b.dataset.e){var r=WL.filter(function(x){return x.id==b.dataset.e})[0];if(r)fill(r)}
-      else if(b.dataset.d){if(b.dataset.s){WL=WL.filter(function(x){return x.id!=b.dataset.d});sv(WK,WL);wkRef()}
+      else if(b.dataset.d){if(b.dataset.s){var did=b.dataset.d;WL=WL.filter(function(x){return x.id!=did});AC.forEach(function(c){c.w=(c.w||[]).filter(function(x){return x.workId!=did})});acv();sv(WK,WL);wkRef()}
         else{b.dataset.s=1;b.textContent="Sure?";setTimeout(function(){if(b.isConnected){delete b.dataset.s;b.textContent="Delete"}},3000)}}};
     g("pb").onclick=function(){var b=this,t=b.textContent;if(b.dataset.b)return;b.dataset.b=1;b.textContent="Preparing…";
-      mkPdf(g("sd").value||td()).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})};
+      if(g("sf").value&&g("st").value&&g("sf").value>g("st").value){msg("pmsg",L("தேதி வரம்பை சரிபார்க்கவும்","Check date range"));delete b.dataset.b;b.textContent=t;return}mkPdf(g("sf").value,g("st").value,g("sco").value).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})};
     wkRef()}
   function msg(i,t){var e=g(i);if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=""},3500)}
-  function clr(){ED=null;["wn","wl","ww","wm","wcf","wct","wp","wnote"].forEach(function(i){g(i).value=""});g("wsd").value="";g("wt").selectedIndex=0;g("wd").value=td();g("wa").textContent="Add work";g("wc").hidden=true}
-  function fill(r){ED=r.id;g("wd").value=r.d;g("wn").value=r.nos||"";g("wl").value=r.len||"";g("ww").value=r.wid||"";g("wm").value=r.m2;g("wt").value=r.t;g("wsd").value=r.sd||"";g("wcf").value=r.cf;g("wct").value=r.ct;g("wp").value=r.pl;g("wnote").value=r.nt;g("wa").textContent="Update work";g("wc").hidden=false;g("wd").scrollIntoView({block:"center"})}
+  function clr(){ED=null;["wn","wl","ww","wm","wrt","wam","wcf","wct","wp","wnote"].forEach(function(i){g(i).value=""});g("wsd").value="";g("wt").selectedIndex=0;g("wd").value=td();g("wco").value="";g("wa").textContent="Add work";g("wc").hidden=true}
+  function fill(r){ED=r.id;g("wco").value=r.companyId||"";g("wrt").value=r.rate||"";g("wam").value=r.amount||n2((r.m2||0)*(r.rate||0));g("wd").value=r.d;g("wn").value=r.nos||"";g("wl").value=r.len||"";g("ww").value=r.wid||"";g("wm").value=r.m2;g("wt").value=r.t;g("wsd").value=r.sd||"";g("wcf").value=r.cf;g("wct").value=r.ct;g("wp").value=r.pl;g("wnote").value=r.nt;g("wa").textContent="Update work";g("wc").hidden=false;g("wd").scrollIntoView({block:"center"})}
   function wkRef(){
     var t=0,by={},gr={};WL.forEach(function(r){t+=r.m2;by[r.t]=(by[r.t]||0)+r.m2;(gr[r.d]=gr[r.d]||[]).push(r)});
     g("ws").innerHTML='<div class="big">'+n2(t)+' m²</div><div class="mut">Total '+WL.length+' entries</div>'+Object.keys(by).map(function(k){return '<div style="margin-top:6px">'+es(k)+': <b>'+n2(by[k])+' m²</b></div>'}).join("");
     g("wl2").innerHTML=WL.length?Object.keys(gr).sort().reverse().map(function(d){var s=0;gr[d].forEach(function(r){s+=r.m2});
       return '<div class="dh"><b>'+fm(d)+'</b> · '+n2(s)+' m²</div>'+gr[d].slice().reverse().map(function(r){
-        var l=[es(r.t)+(r.pl?" – "+es(r.pl):"")];if(r.cf||r.ct)l.push("CH "+es(r.cf)+" → "+es(r.ct));if(r.len||r.wid)l.push((r.nos||1)+"×"+(r.len||0)+"×"+(r.wid||0)+" m");
+        var cc=acById(r.companyId);var l=[(cc?es(cc.n):"") ,es(r.t)+(r.pl?" – "+es(r.pl):"") ,"₹"+(r.rate||0)+"/m² = ₹"+(r.amount||0)];if(r.cf||r.ct)l.push("CH "+es(r.cf)+" → "+es(r.ct));if(r.len||r.wid)l.push((r.nos||1)+"×"+(r.len||0)+"×"+(r.wid||0)+" m");
         return '<div class="it"><div><b class="m">'+n2(r.m2)+' m²</b><div class="mut">'+l.join(" · ")+'</div>'+(r.nt?'<div class="mut">📝 '+es(r.nt)+'</div>':"")+'</div><div class="ac"><button class="gh" data-e="'+r.id+'">✏️</button><button class="gh" data-d="'+r.id+'">Delete</button></div></div>'}).join("")}).join(""):'<div class="mut" style="text-align:center;margin:14px">No work entries yet</div>'}
   /* measurement sheet: drawn on canvas, wrapped into a PDF, no libraries */
-  function pageCv(rows,date,pg,np,dq){
+  function pageCv(rows,date,pg,np,dq,company,from,to){
     var S=2,cv=document.createElement("canvas");cv.width=1122*S;cv.height=794*S;var c=cv.getContext("2d");c.scale(S,S);
     c.fillStyle="#fff";c.fillRect(0,0,1122,794);c.fillStyle="#000";c.strokeStyle="#000";
     var F='"Noto Sans Tamil",system-ui,sans-serif';
     function tx(t,x,y,a,sz,mw){sz=sz||15;t=String(t==null?"":t);c.font="700 "+sz+"px "+F;while(mw&&c.measureText(t).width>mw&&sz>8){sz--;c.font="700 "+sz+"px "+F}c.textAlign=a||"left";c.textBaseline="middle";c.fillText(t,x,y)}
     function bx(a,b,y0,y1){c.lineWidth=1.5;c.strokeRect(a,y0,b-a,y1-y0)}
-    var Wd=[46,70,70,55,55,230,100,90,90,100,160],X=[28];Wd.forEach(function(w){X.push(X[X.length-1]+w)});
+    var Wd=[35,58,58,42,42,160,65,65,65,72,75,95,95],X=[28];Wd.forEach(function(w){X.push(X[X.length-1]+w)});
     c.lineWidth=2.5;c.strokeRect(28,28,1066,738);
-    tx("MEASUREMENT SHEET",561,41,"center",17);tx("Division : "+(CF.div||""),830,41,"left",15,255);
-    tx("Project Name : "+(CF.proj||""),38,67,"left",15,700);tx("Work :        Road marking",38,93,"left");tx("Worker : "+(CF.wk||""),830,67,"left",15,255);tx("Date : "+fm(date),830,93,"left");
-    var y0=106,H=26,RH=26;
-    [[0,1,0,2,"S.|No"],[1,3,0,1,"Chainage"],[3,5,0,1,"Side"],[5,6,0,2,"Work"],[6,7,0,2,"Quantity in|Nos/Strips"],[7,8,0,2,"Length in|Mts."],[8,9,0,2,"Width in|Mts."],[9,10,0,2,"Quality in|M2"],[10,11,0,2,"Remarks"],[1,2,1,2,"From"],[2,3,1,2,"To"],[3,4,1,2,"Lhs"],[4,5,1,2,"Rhs"]].forEach(function(h){
+    tx("MEASUREMENT SHEET",561,41,"center",17);tx("Company : "+(company?company.n:"All companies"),650,41,"left",14,430);tx("Division : "+(CF.div||""),830,67,"left",15,255);
+    tx("Project Name : "+(CF.proj||""),38,67,"left",15,600);tx("Work : Road marking",38,93,"left");tx("Worker : "+(CF.wk||""),650,93,"left",14,430);tx("Period : "+fm(from)+" to "+fm(to),38,119,"left",14,600);
+    var y0=132,H=26,RH=26;
+    [[0,1,0,2,"S.|No"],[1,3,0,1,"Chainage"],[3,5,0,1,"Side"],[5,6,0,2,"Work"],[6,7,0,2,"Nos"],[7,8,0,2,"Length|Mts."],[8,9,0,2,"Width|Mts."],[9,10,0,2,"m²"],[10,11,0,2,"Rate ₹"],[11,12,0,2,"Amount ₹"],[12,13,0,2,"Remarks"],[1,2,1,2,"From"],[2,3,1,2,"To"],[3,4,1,2,"Lhs"],[4,5,1,2,"Rhs"]].forEach(function(h){
       var a=X[h[0]],b=X[h[1]],ya=y0+h[2]*H,yb=y0+h[3]*H,L=h[4].split("|");bx(a,b,ya,yb);
       L.forEach(function(t,i){tx(t,(a+b)/2,(ya+yb)/2+(i-(L.length-1)/2)*16,"center",14,b-a-6)})});
     var ys=y0+2*H,sm=0;
     for(var i=0;i<16;i++){var r=rows[i],y=ys+i*RH,k=pg*16+i+1,cells;
       if(r){sm+=r.m2;var s=r.sd||"",bo=/both/i.test(s),lf=bo||/left/i.test(s),rt=bo||/right/i.test(s);
-        cells=[k,r.cf,r.ct,lf?"✓":"",rt?"✓":"",r.t+(r.pl?" – "+r.pl:""),r.nos||"",r.len||"",r.wid||"",n2(r.m2),(/middle/i.test(s)?"Mid. ":"")+(r.nt||"")]}
-      else cells=[k,"","","","","","","","","",""];
-      cells.forEach(function(t,j){bx(X[j],X[j+1],y,y+RH);var l=j===5||j===10,mw=Wd[j]-10;
-        if(j===10&&t){c.font="700 14px "+F;if(c.measureText(String(t)).width>mw){
+        cells=[k,r.cf,r.ct,lf?"✓":"",rt?"✓":"",r.t+(r.pl?" – "+r.pl:""),r.nos||"",r.len||"",r.wid||"",n2(r.m2),r.rate||"",n2(r.amount||r.m2*(r.rate||0)),(/middle/i.test(s)?"Mid. ":"")+(r.nt||"")]}
+      else cells=[k,"","","","","","","","","","","",""];
+      cells.forEach(function(t,j){bx(X[j],X[j+1],y,y+RH);var l=j===5||j===12,mw=Wd[j]-10;
+        if(j===12&&t){c.font="700 14px "+F;if(c.measureText(String(t)).width>mw){
           var s2=String(t),w2=s2.split(" "),a1="",i2=0,rest="";c.font="700 11px "+F;
           while(i2<w2.length&&c.measureText((a1?a1+" ":"")+w2[i2]).width<=mw){a1=(a1?a1+" ":"")+w2[i2];i2++}
           if(!a1){var k2=0;while(k2<s2.length&&c.measureText(s2.slice(0,k2+1)).width<=mw)k2++;a1=s2.slice(0,k2);rest=s2.slice(k2)}else rest=w2.slice(i2).join(" ");
           tx(a1,X[j]+5,y+8,"left",11,mw);tx(rest,X[j]+5,y+19,"left",11,mw);return}}
         tx(t,l?X[j]+5:(X[j]+X[j+1])/2,y+RH/2,l?"left":"center",14,mw)})}
     var yt=ys+16*RH;
-    function tot(y,lb,val){bx(X[0],X[7],y,y+RH);bx(X[7],X[9],y,y+RH);bx(X[9],X[10],y,y+RH);bx(X[10],X[11],y,y+RH);tx(lb,X[9]-8,y+RH/2,"right");tx(n2(val),(X[9]+X[10])/2,y+RH/2,"center")}
-    tot(yt,"TOTAL",sm);var ye=yt+RH;if(np>1&&pg===np-1){tot(ye,"DAY TOTAL",dq);ye+=RH}
+    function tot(y,lb,val,amount){bx(X[0],X[9],y,y+RH);bx(X[9],X[10],y,y+RH);bx(X[10],X[11],y,y+RH);bx(X[11],X[12],y,y+RH);bx(X[12],X[13],y,y+RH);tx(lb,X[9]-8,y+RH/2,"right");tx(n2(val),(X[9]+X[10])/2,y+RH/2,"center");tx("₹"+n2(amount||0),(X[11]+X[12])/2,y+RH/2,"center")}
+    var am=rows.reduce(function(a,r){return a+(r?(r.amount||r.m2*(r.rate||0)):0)},0);tot(yt,"TOTAL",sm,am);var ye=yt+RH;if(np>1&&pg===np-1){tot(ye,"PERIOD TOTAL",dq,rows.reduce(function(a,r){return a+(r?(r.amount||r.m2*(r.rate||0)):0)},0));ye+=RH}
     var fy=ye+22;
     ["Prepared :","Representative","Name : "+(CF.rep||""),"Mobile No : "+(CF.mob||"")].forEach(function(t,i){tx(t,38,fy+i*22,"left",15,500)});
     tx("Approved by :",830,fy,"left");tx("Name : "+(CF.apr||""),830,fy+66,"left",15,255);
@@ -601,11 +606,12 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var x=n;pu("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)pu(("0000000000"+O[i]).slice(-10)+" 00000 n \n");
     pu("trailer\n<</Size "+N+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");
     return new Blob(P,{type:"application/pdf"})}
-  async function mkPdf(date){
+  async function mkPdf(from,to,cid){
     try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
-    var L=WL.filter(function(r){return r.d===date}),np=Math.max(1,Math.ceil(L.length/16)),dq=0,js=[],cv;L.forEach(function(r){dq+=r.m2});
-    for(var p=0;p<np;p++){cv=pageCv(L.slice(p*16,p*16+16),date,p,np,dq);var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
-    var pdf=pdfBlob(js,cv.width,cv.height),fn="measurement-sheet-"+date+".pdf";
+    var c=cid?acById(cid):null,L=WL.filter(function(r){return (!from||r.d>=from)&&(!to||r.d<=to)&&(!cid||String(r.companyId)===String(cid))}),np=Math.max(1,Math.ceil(L.length/16)),dq=0,js=[],cv;L.forEach(function(r){dq+=r.m2});
+    if(!L.length)throw {code:"empty"};
+    for(var p=0;p<np;p++){cv=pageCv(L.slice(p*16,p*16+16),to||td(),p,np,dq,c,from||L[0].d,to||td());var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+    var pdf=pdfBlob(js,cv.width,cv.height),fn="measurement-sheet-"+(c?String(c.n).replace(/[^a-z0-9]/gi,"-")+"-":"")+(from||"start")+"-to-"+(to||td())+".pdf";
     if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(String(f.result).split(",")[1])};f.onerror=rej;f.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed");return}
     if(await getDL()){await DL.save({filename:fn,data:pdf});return}
     throw {code:"nodl"}}
