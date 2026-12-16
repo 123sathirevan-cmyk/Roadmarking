@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<title>திருவள்ளூர் ரோட் மார்க்கிங்</title><script>new MutationObserver(function(){var e=document.getElementById("scf");if(e&&!e.hasAttribute("capture"))e.setAttribute("capture","environment")}).observe(document.documentElement,{childList:true,subtree:true})</script>
+<title>திருவள்ளூர் ரோட் மார்க்கிங்</title>
 <meta name="claude:search" content="Tamil-language home screen for a road marking contractor in Thiruvallur. Five round road-sign style buttons sit around a roundabout: work, attendance, material, accounts and expense tracker. Tapping a button opens that section. Dark asphalt look with a yellow dashed lane ring; also known as a work tracker or site management dashboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="logo.png">
@@ -540,7 +540,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var o=function(a,p){return (p?'<option value="">'+p+'</option>':"")+a.map(function(x){return '<option>'+x+'</option>'}).join("")};
     var cf=function(id,ph){return '<input id="'+id+'" placeholder="'+ph+'">'};
     v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>🚧</i><h2>வேலை · Work Log</h2></div><div class="in wk">'+
-    '<div class="card" id="ws"></div><div class="card"><button class="gh" id="scb" type="button" style="margin-bottom:10px;padding:13px">📷 '+L("நோட்டை ஸ்கேன் பண்ணு","Scan note")+'</button><input type="file" id="scf" accept="image/*" hidden><div id="scm" class="mut" style="margin:0 2px 8px"></div><div id="scl"></div><select id="wco"><option value="">'+L("கம்பெனி (விருப்பம்)","Company (optional)")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><input type="date" id="wd">'+
+    '<div class="card" id="ws"></div><div class="card"><button class="gh" id="scb" type="button" style="margin-bottom:10px;padding:13px">📷 '+L("நோட்டை ஸ்கேன் பண்ணு","Scan note")+'</button><button class="gh" id="scg" type="button" style="margin-bottom:10px;padding:13px" onclick="scgf.click()">🖼 '+L("போட்டோ அப்லோட் (கேலரி)","Upload photo (gallery)")+'</button><input type="file" id="scf" accept="image/*" hidden><input type="file" id="scgf" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden onchange="if(this.files[0]){var d=new DataTransfer();d.items.add(this.files[0]);scf.files=d.files;this.value=null;scf.onchange()}"><div id="scm" class="mut" style="margin:0 2px 8px"></div><div id="scl"></div><select id="wco"><option value="">'+L("கம்பெனி (விருப்பம்)","Company (optional)")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><input type="date" id="wd">'+
     '<div class="r3"><input id="wn" placeholder="Nos" inputmode="decimal"><b>×</b><input id="wl" placeholder="Length (m)" inputmode="decimal"><b>×</b><input id="ww" placeholder="Width (m)" inputmode="decimal"></div>'+
     '<input id="wm" placeholder="= m² (auto) — required" inputmode="decimal"><div class="r2"><input id="wrt" placeholder="Rate ₹ / m² (optional)" inputmode="decimal"><input id="wam" placeholder="Amount ₹ (auto)" readonly></div><select id="wt">'+o(WT)+'</select><select id="wsd">'+o(SD,"Side (left / right)")+'</select>'+
     '<div class="r2"><input id="wcf" placeholder="Chainage From"><input id="wct" placeholder="Chainage To"></div>'+
