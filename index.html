@@ -665,8 +665,8 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     if(!GM.tk)return{ok:false};
     var d=bkData(),h=hsh(JSON.stringify(JSON.parse(d).d));
     if(!force&&h===GM.h)return{ok:true,skip:true};
-    var r=await gcall({a:"backup",e:GM.e,tk:GM.tk,data:d});
-    if(r&&r.ok){GM.t=Date.now();GM.h=h;sv(GMK,GM)}else if(r&&r.err==="auth"){GM={};sv(GMK,GM)}
+    var r=await gcall({a:"save",email:GM.e,token:GM.tk,data:d});
+    if(r&&r.ok){GM.t=Date.now();GM.h=h;sv(GMK,GM)}else if(r&&r.err==="token"){GM={};sv(GMK,GM)}
     return r}
   function gmAuto(){if(!GM.tk||Date.now()-(GM.t||0)<6*36e5)return;gmBackup(false).catch(function(){})}
   document.addEventListener("visibilitychange",function(){if(document.hidden)gmAuto()});
@@ -723,15 +723,16 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var er=function(){gm(L("Script பதில் தரல — இணையம் அல்லது Script update சரிபார்","No reply from the script — check internet / script update"))};
     if(g("gsd")){
       g("gsd").onclick=async function(){var e=em();if(!e){gm(L("சரியான Gmail ID போடுங்க","Enter a valid Gmail ID"));return}
-        gm(L("அனுப்புகிறது…","Sending…"));try{var r=await gcall({a:"code",e:e});if(r&&r.ok){GM.pe=e;gm(L("கோட் அனுப்பப்பட்டது — Gmail Inbox / Spam பாருங்க","Code sent — check Gmail inbox / spam"))}else gm((r&&r.err)||"Error")}catch(x){er()}};
+        gm(L("அனுப்புகிறது…","Sending…"));try{var r=await gcall({a:"start",email:e});if(r&&r.ok){GM.pe=e;gm(L("கோட் அனுப்பப்பட்டது — Gmail Inbox / Spam பாருங்க","Code sent — check Gmail inbox / spam"))}else gm((r&&r.err)||"Error")}catch(x){er()}};
       g("gvf").onclick=async function(){var e=em(),c=(g("gcd").value||"").trim();if(!e||c.length!==6){gm(L("Gmail ID மற்றும் 6 இலக்க கோட் போடுங்க","Enter Gmail ID and the 6-digit code"));return}
-        gm(L("சரிபார்க்கிறது…","Verifying…"));try{var r=await gcall({a:"verify",e:e,c:c});
-          if(r&&r.ok&&r.tk){GM={e:e,tk:r.tk};sv(GMK,GM);gm(L("இணைக்கப்பட்டது ✔ — முதல் பேக்கப் எடுக்கிறது…","Linked ✔ — taking first backup…"));
+        gm(L("சரிபார்க்கிறது…","Verifying…"));try{var r=await gcall({a:"verify",email:e,code:c});
+          if(r&&r.ok&&r.token){var rs=false;if(r.data){rs=confirm(L("பழைய பேக்கப் இருக்கு. அதை ரீஸ்டோர் பண்ணவா?","An old backup was found. Restore it?"));
+if(!rs&&!confirm(L("அப்போ பழைய பேக்கப் அழிஞ்சு, இந்த ஃபோன் டேட்டா சேவ் ஆகும். சரியா?","The old backup will be replaced by this phone's data. OK?")))return}
+if(rs){bkApply(r.data);sv(GMK,{e:e,tk:r.token});location.hash="";location.reload();return}GM={e:e,tk:r.token};sv(GMK,GM);gm(L("இணைக்கப்பட்டது ✔ — முதல் பேக்கப் எடுக்கிறது…","Linked ✔ — taking first backup…"));
             try{await gmBackup(true)}catch(z){}stDraw()}else gm((r&&r.err)||"Error")}catch(x){er()}}}
     if(g("gnow")){
-      g("gnow").onclick=async function(){gm(L("பேக்கப் எடுக்கிறது…","Backing up…"));try{var r=await gmBackup(true);if(r&&r.ok){stDraw();gm(L("பேக்கப் Gmail-க்கு அனுப்பப்பட்டது ✔","Backup mailed to Gmail ✔"))}else{gm((r&&r.err)||"Error");if(r&&r.err==="auth")stDraw()}}catch(x){er()}};
-      g("grs").onclick=async function(){if(!confirm(L("கடைசி Gmail பேக்கப்பை ரீஸ்டோர் பண்ணவா? இப்போ இருக்கிற டேட்டா மாறும்.","Restore the latest backup? Current data will be replaced.")))return;
-        gm(L("எடுக்கிறது…","Fetching…"));try{var r=await gcall({a:"restore",e:GM.e,tk:GM.tk});if(r&&r.ok&&r.data){bkApply(r.data);location.hash="";location.reload()}else gm((r&&r.err)||L("பேக்கப் இல்ல","No backup found"))}catch(x){er()}};
+      g("gnow").onclick=async function(){gm(L("பேக்கப் எடுக்கிறது…","Backing up…"));try{var r=await gmBackup(true);if(r&&r.ok){stDraw();gm(L("பேக்கப் Gmail-க்கு அனுப்பப்பட்டது ✔","Backup mailed to Gmail ✔"))}else{gm((r&&r.err)||"Error");if(r&&r.err==="token")stDraw()}}catch(x){er()}};
+      g("grs").onclick=function(){if(!confirm(L("ரீஸ்டோர் பண்ண புது கோட் வேணும். தொடரவா?","Restoring needs a new code. Continue?")))return;GM={pe:GM.e};sv(GMK,GM);stDraw()};
       g("gun").onclick=function(){if(!confirm(L("Gmail இணைப்பை நீக்கவா?","Unlink Gmail?")))return;GM={};sv(GMK,GM);stDraw()}}
     v.scrollTop=sy}
   g("stb").onclick=function(){var r=this.getBoundingClientRect();pt={x:r.left+r.width/2,y:r.top+r.height/2};document.getElementById("wel").hidden=true;location.hash="settings"};
