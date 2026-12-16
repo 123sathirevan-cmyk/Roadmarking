@@ -549,7 +549,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     '<button class="add" id="wa">Add work</button><button class="gh" id="wc" hidden>Cancel edit</button><div class="msg" id="wmsg"></div></div>'+
     '<div id="wl2"></div><div class="card"><h4>📄 Measurement Sheet PDF</h4><select id="sco"><option value="">'+L("அனைத்து கம்பெனிகள்","All companies")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><div class="r2"><input type="date" id="sf" aria-label="From date"><input type="date" id="st" aria-label="To date"></div>'+cf("cdiv","Division")+cf("cprj","Project Name")+cf("cwk","Worker name (optional, saved)")+
     '<details><summary>Representative / Approved by</summary>'+cf("crep","Representative name")+cf("cmob","Mobile No")+cf("capr","Approved by (name)")+'</details>'+
-    '<button class="add" id="pb">⬇ Download Measurement Sheet</button><div class="msg" id="pmsg"></div></div></div>';
+    '<button type="button" class="gh" id="pn" style="margin-bottom:10px;padding:13px">⬇ '+L("சாதாரண PDF","Normal PDF")+'</button><button class="add" id="pb">⬇ Download Measurement Sheet</button><div class="msg" id="pmsg"></div></div></div>';
     g("bk").onclick=function(){location.hash=""};
     g("wd").value=td();g("sf").value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);g("st").value=td();
     [["cdiv","div"],["cprj","proj"],["cwk","wk"],["crep","rep"],["cmob","mob"],["capr","apr"]].forEach(function(a){g(a[0]).value=CF[a[1]]||"";g(a[0]).oninput=function(){CF[a[1]]=this.value;sv(WC,CF)}});
@@ -571,8 +571,8 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
       if(b.dataset.e){var r=WL.filter(function(x){return x.id==b.dataset.e})[0];if(r)fill(r)}
       else if(b.dataset.d){if(b.dataset.s){var did=b.dataset.d;WL=WL.filter(function(x){return x.id!=did});AC.forEach(function(c){c.w=(c.w||[]).filter(function(x){return x.workId!=did})});acv();sv(WK,WL);wkRef()}
         else{b.dataset.s=1;b.textContent="Sure?";setTimeout(function(){if(b.isConnected){delete b.dataset.s;b.textContent="Delete"}},3000)}}};
-    g("pb").onclick=function(){var b=this,t=b.textContent;if(b.dataset.b)return;b.dataset.b=1;b.textContent="Preparing…";
-      if(g("sf").value&&g("st").value&&g("sf").value>g("st").value){msg("pmsg",L("தேதி வரம்பை சரிபார்க்கவும்","Check date range"));delete b.dataset.b;b.textContent=t;return}mkPdf(g("sf").value,g("st").value,g("sco").value).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})};
+    var pdfGo=function(plain){return function(){var b=this,t=b.textContent;if(b.dataset.b)return;b.dataset.b=1;b.textContent="Preparing…";
+      if(g("sf").value&&g("st").value&&g("sf").value>g("st").value){msg("pmsg",L("தேதி வரம்பை சரிபார்க்கவும்","Check date range"));delete b.dataset.b;b.textContent=t;return}mkPdf(g("sf").value,g("st").value,g("sco").value,null,plain).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})}};g("pb").onclick=pdfGo(false);g("pn").onclick=pdfGo(true);
     wkRef()}
   function scInit(){
     var say=function(t){var e=g("scm");if(e)e.textContent=t};
@@ -603,18 +603,24 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
       '<label><input type="checkbox" class="son" checked style="width:auto;margin:0 6px 0 0"><b>'+(i+1)+'. '+es(r.work||"")+'</b></label>'+
       '<input type="date" class="sd" value="'+d+'"><select class="st"><option value="">'+L("வேலை வகையைத் தேர்வு செய்யுங்க","Choose work type")+'</option>'+opt(WT,t)+'</select>'+
       '<select class="ss"><option value="">Side</option>'+opt(SD,side(r.side))+'</select><input class="sp" value="'+es(r.location||"")+'" placeholder="Location">'+
+      '<div class="r2"><input class="scf2" value="'+es(r.chainage_from||g("wcf").value)+'" placeholder="Chainage From"><input class="sct2" value="'+es(r.chainage_to||g("wct").value)+'" placeholder="Chainage To"></div>'+
       '<div class="r3">'+num("sn",r.nos||1,"Nos")+'<b>×</b>'+num("sl",r.length,"Length")+'<b>×</b>'+num("sw",r.width,"Width")+'</div>'+
       '<button type="button" class="gh sxw" style="margin-bottom:8px">⇄ Nos / Length '+L("மாத்து","swap")+'</button><input class="sm" value="'+m+'" placeholder="m²" inputmode="decimal"><div class="sx" style="color:#f59e0b"></div></div>'}).join("")+
-      '<button class="add" id="sca">'+L("டிக் பண்ணதை எல்லாம் சேர்","Add ticked rows")+'</button><button class="gh" id="scx" style="margin-bottom:10px">Cancel</button>';
+      '<button type="button" class="add" id="scap">📄 '+L("சேர்த்து Measurement Sheet","Add + Measurement Sheet")+'</button><button type="button" class="add" id="scan2" style="margin-bottom:10px">📄 '+L("சேர்த்து சாதாரண PDF","Add + Normal PDF")+'</button><button type="button" class="gh" id="sca" style="margin-bottom:10px">'+L("சேர் மட்டும் (PDF வேண்டாம்)","Add only (no PDF)")+'</button><button class="gh" id="scx" style="margin-bottom:10px">Cancel</button>';
     var q=function(e,c){return e.querySelector("."+c)};
-    var chk=function(e){var w=+e.dataset.w,m=+q(e,"sm").value||0;q(e,"sx").textContent=w&&Math.abs(w-m)>0.05?"⚠️ "+L("நோட்டில் எழுதியது ","Written in note: ")+w+" m²":""};
+    var chk=function(e){var w=+e.dataset.w,m=+q(e,"sm").value||0,x=q(e,"sx"),bad=w&&Math.abs(w-m)>0.005;
+      e.style.borderColor=bad&&!e.dataset.ok?"#f59e0b":"#8886";
+      if(!w){x.innerHTML="";return}
+      if(bad&&!e.dataset.ok){x.style.color="#f59e0b";x.innerHTML="⚠️ "+L("பிழை: நோட்டில் ","Mismatch: note says ")+w+" m², "+L("கணக்குப்படி ","calculated ")+m+" m²<br>"+'<button type="button" class="gh sok" style="margin:6px 0">✔ '+m+" m² "+L("சரி","is correct")+'</button><button type="button" class="gh suse">'+L("நோட்டில் உள்ள ","Use note value ")+w+" m²"+L(" வை","")+'</button>';
+        q(x,"sok").onclick=function(){e.dataset.ok=1;chk(e)};q(x,"suse").onclick=function(){q(e,"sm").value=w;e.dataset.ok="";chk(e)}}
+      else{x.style.color="#22c55e";x.textContent="✔ "+L("சரி: ","OK: ")+m+" m²"}};
     var list=[].slice.call(box.querySelectorAll(".scr"));
-    list.forEach(function(e){chk(e);e.oninput=function(ev){var c=ev.target.className;if(c==="sn"||c==="sl"||c==="sw"){var l=+q(e,"sl").value,w=+q(e,"sw").value;q(e,"sm").value=l>0&&w>0?n2((+q(e,"sn").value||1)*l*w):""}chk(e)}});
-    list.forEach(function(e){q(e,"sxw").onclick=function(){var a=q(e,"sn"),b=q(e,"sl"),t=a.value;a.value=b.value;b.value=t}});
+    list.forEach(function(e){chk(e);e.oninput=function(ev){var c=ev.target.className;if(c==="sn"||c==="sl"||c==="sw"){var l=+q(e,"sl").value,w=+q(e,"sw").value;q(e,"sm").value=l>0&&w>0?n2((+q(e,"sn").value||1)*l*w):""}if(c==="sm"||c==="sn"||c==="sl"||c==="sw"){e.dataset.ok="";chk(e)}}});
+    list.forEach(function(e){q(e,"sxw").onclick=function(){var a=q(e,"sn"),b=q(e,"sl"),t=a.value;a.value=b.value;b.value=t;chk(e)}});
     g("wa").hidden=true;
     var done=function(t){g("wa").hidden=false;box.innerHTML="";g("scm").textContent=t};
     g("scx").onclick=function(){done("")};
-    g("sca").onclick=function(){
+    var add=function(pdf){
       var on=list.filter(function(e){return q(e,"son").checked});
       if(!on.length){g("scm").textContent=L("ஒரு வரியையாவது டிக் பண்ணுங்க","Tick at least one row");return}
       var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!q(e,"st").value})[0];
@@ -622,12 +628,15 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
       var co=g("wco").value,ac=acById(co),rt=+g("wrt").value||0,id=Date.now();
       on.forEach(function(e,i){
         var m=+q(e,"sm").value;
-        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value,sd:q(e,"ss").value,cf:"",ct:"",pl:q(e,"sp").value.trim(),nt:""};
+        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value,sd:q(e,"ss").value,cf:q(e,"scf2").value.trim(),ct:q(e,"sct2").value.trim(),pl:q(e,"sp").value.trim(),nt:""};
         WL.push(r);if(ac){ac.w=ac.w||[];if(rt>0)ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.t})}});
       if(ac)acv();sv(WK,WL);wkRef();done(on.length+" "+L("வரிகள் சேர்ந்தது ✔","rows added ✔"));
       var ids=on.map(function(e,i){return id+i});
-      box.innerHTML='<button type="button" class="add" id="scp">📄 '+L("இந்த ஸ்கேன் மட்டும் PDF","PDF of this scan only")+'</button>';
-      g("scp").onclick=function(){var b=this;b.disabled=true;mkPdf("","","",ids).then(function(){g("scm").textContent="PDF ready ✓"},function(er){g("scm").textContent="PDF failed ("+(er&&(er.code||er.message)||"?")+")"}).then(function(){b.disabled=false})}}}
+      box.innerHTML='<button type="button" class="add" id="scp" style="margin-bottom:10px">📄 Measurement Sheet PDF</button><button type="button" class="add" id="scq" style="margin-bottom:10px">📄 '+L("சாதாரண PDF","Normal PDF")+'</button>';
+      var go=function(plain){return function(){var b=this;b.disabled=true;mkPdf("","","",ids,plain).then(function(){g("scm").textContent="PDF ready ✓"},function(er){g("scm").textContent="PDF failed ("+(er&&(er.code||er.message)||"?")+")"}).then(function(){b.disabled=false})}};
+      g("scp").onclick=go(false);g("scq").onclick=go(true);
+      if(pdf)g(pdf).click()};
+    g("sca").onclick=function(){add(false)};g("scap").onclick=function(){add("scp")};g("scan2").onclick=function(){add("scq")}}
   function msg(i,t){var e=g(i);if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=""},3500)}
   function clr(){ED=null;["wn","wl","ww","wm","wrt","wam","wcf","wct","wp","wnote"].forEach(function(i){g(i).value=""});g("wsd").value="";g("wt").selectedIndex=0;g("wd").value=td();g("wco").value="";g("wa").textContent="Add work";g("wc").hidden=true}
   function fill(r){ED=r.id;g("wco").value=r.companyId||"";g("wrt").value=r.rate||"";g("wam").value=r.amount||n2((r.m2||0)*(r.rate||0));g("wd").value=r.d;g("wn").value=r.nos||"";g("wl").value=r.len||"";g("ww").value=r.wid||"";g("wm").value=r.m2;g("wt").value=r.t;g("wsd").value=r.sd||"";g("wcf").value=r.cf;g("wct").value=r.ct;g("wp").value=r.pl;g("wnote").value=r.nt;g("wa").textContent="Update work";g("wc").hidden=false;g("wd").scrollIntoView({block:"center"})}
@@ -685,13 +694,25 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var x=n;pu("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)pu(("0000000000"+O[i]).slice(-10)+" 00000 n \n");
     pu("trailer\n<</Size "+N+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");
     return new Blob(P,{type:"application/pdf"})}
-  async function mkPdf(from,to,cid,ids){
+  function plainCv(L,p,np,total,c,from,to){
+    var cv=document.createElement("canvas");cv.width=1684;cv.height=1190;var x=cv.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,1684,1190);x.fillStyle="#000";x.strokeStyle="#999";x.textBaseline="middle";
+    var t=function(s,px,py,al,b,sz,max){x.font=(b?"700 ":"400 ")+(sz||24)+'px "Noto Sans Tamil",sans-serif';x.textAlign=al||"left";x.fillText(String(s),px,py,max)};
+    var line=function(y){x.beginPath();x.moveTo(60,y);x.lineTo(1624,y);x.stroke()};
+    t("Work Details",60,70,"left",true,40);if(c)t(c.n,1624,70,"right",true,28,700);
+    t("Date: "+fm(from)+(to!==from?" to "+fm(to):""),60,125);t("Page "+(p+1)+" / "+np,1624,125,"right");
+    var y=190;t("No",70,y,"left",true);t("Date",150,y,"left",true);t("Work",340,y,"left",true);t("Nos × Length × Width (m)",1420,y,"right",true);t("m²",1614,y,"right",true);line(y+28);
+    L.forEach(function(r,i){y+=50;t(p*18+i+1,70,y);t(fm(r.d),150,y);t(r.t+(r.sd?" ("+r.sd+")":"")+(r.pl?" - "+r.pl:""),340,y,"left",false,24,650);
+      t(r.len||r.wid?(r.nos||1)+" × "+(r.len||0)+" × "+(r.wid||0):"-",1420,y,"right");t(n2(r.m2),1614,y,"right");line(y+25)});
+    if(p===np-1)t("Total: "+n2(total)+" m²",1614,y+65,"right",true,32);
+    return cv}
+  async function mkPdf(from,to,cid,ids,plain){
     if(ids){var ds=WL.filter(function(r){return ids.indexOf(r.id)>=0}).map(function(r){return r.d}).sort();from=ds[0]||"";to=ds[ds.length-1]||"";var one=WL.filter(function(r){return ids.indexOf(r.id)>=0});cid=one.length&&one.every(function(r){return r.companyId===one[0].companyId})?one[0].companyId:""}
     try{await document.fonts.load('700 15px "Noto Sans Tamil"')}catch(e){}
-    var c=cid?acById(cid):null,L=WL.filter(function(r){return (!ids||ids.indexOf(r.id)>=0)&&(!from||r.d>=from)&&(!to||r.d<=to)&&(!cid||String(r.companyId)===String(cid))}),np=Math.max(1,Math.ceil(L.length/16)),dq=0,js=[],cv;L.forEach(function(r){dq+=r.m2});
+    var c=cid?acById(cid):null,L=WL.filter(function(r){return (!ids||ids.indexOf(r.id)>=0)&&(!from||r.d>=from)&&(!to||r.d<=to)&&(!cid||String(r.companyId)===String(cid))}),per=plain?18:16,np=Math.max(1,Math.ceil(L.length/per)),dq=0,js=[],cv;L.forEach(function(r){dq+=r.m2});
     if(!L.length)throw {code:"empty"};
-    for(var p=0;p<np;p++){cv=pageCv(L.slice(p*16,p*16+16),to||td(),p,np,dq,c,from||L[0].d,to||td());var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
-    var pdf=pdfBlob(js,cv.width,cv.height),fn="measurement-sheet-"+(c?String(c.n).replace(/[^a-z0-9]/gi,"-")+"-":"")+(from||"start")+"-to-"+(to||td())+".pdf";
+    for(var p=0;p<np;p++){cv=plain?plainCv(L.slice(p*per,p*per+per),p,np,dq,c,from||L[0].d,to||td()):pageCv(L.slice(p*16,p*16+16),to||td(),p,np,dq,c,from||L[0].d,to||td());var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.92)});js.push(new Uint8Array(await bl.arrayBuffer()))}
+    var pdf=pdfBlob(js,cv.width,cv.height),fn=(plain?"work-":"measurement-sheet-")+(c?String(c.n).replace(/[^a-z0-9]/gi,"-")+"-":"")+(from||"start")+"-to-"+(to||td())+".pdf";
     if(window.AndroidApp&&AndroidApp.savePdf){var b64=await new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(String(f.result).split(",")[1])};f.onerror=rej;f.readAsDataURL(pdf)});AndroidApp.savePdf(fn,b64,"PDF saved","PDF save failed");return}
     if(await getDL()){await DL.save({filename:fn,data:pdf});return}
     throw {code:"nodl"}}
