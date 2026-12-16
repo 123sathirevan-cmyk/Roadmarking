@@ -623,12 +623,12 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var add=function(pdf){
       var on=list.filter(function(e){return q(e,"son").checked});
       if(!on.length){g("scm").textContent=L("ஒரு வரியையாவது டிக் பண்ணுங்க","Tick at least one row");return}
-      var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!q(e,"st").value})[0];
-      if(bad){g("scm").textContent=L("இந்த வரியில் வேலை வகை அல்லது m² இல்லை","This row needs a work type or m²");bad.scrollIntoView({block:"center"});return}
+      var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!(q(e,"st").value||g("wt").value)})[0];
+      if(bad){g("scm").textContent=L("இந்த வரியில் வேலை வகை அல்லது m² இல்லை","This row needs a work type or m²");var x=q(bad,"sx");x.style.color="#f59e0b";x.textContent="⚠️ "+g("scm").textContent;bad.scrollIntoView({block:"center"});return}
       var co=g("wco").value,ac=acById(co),rt=+g("wrt").value||0,id=Date.now();
       on.forEach(function(e,i){
         var m=+q(e,"sm").value;
-        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value,sd:q(e,"ss").value,cf:q(e,"scf2").value.trim(),ct:q(e,"sct2").value.trim(),pl:q(e,"sp").value.trim(),nt:""};
+        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value||g("wt").value,sd:q(e,"ss").value,cf:q(e,"scf2").value.trim(),ct:q(e,"sct2").value.trim(),pl:q(e,"sp").value.trim(),nt:""};
         WL.push(r);if(ac){ac.w=ac.w||[];if(rt>0)ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.t})}});
       if(ac)acv();sv(WK,WL);wkRef();done(on.length+" "+L("வரிகள் சேர்ந்தது ✔","rows added ✔"));
       var ids=on.map(function(e,i){return id+i});
