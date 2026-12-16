@@ -546,7 +546,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     '<div class="r2"><input id="wcf" placeholder="Chainage From"><input id="wct" placeholder="Chainage To"></div>'+
     '<input id="wp" placeholder="Location / road name (optional)"><button class="gh" id="wg" style="margin-bottom:10px;padding:13px">📍 Get location by GPS</button>'+
     '<div class="mut" style="margin:0 2px 6px">📝 '+L("ரிமார்க்ஸ் (PDF-ல Remarks column-ல வரும்)","Remarks (shown in the PDF)")+'</div><textarea id="wnote" rows="2" placeholder="'+L("உதா: re-marking, thermoplastic, night work…","e.g. re-marking, thermoplastic, night work…")+'"></textarea>'+
-    '<button class="add" id="wa">Add work</button><button class="gh" id="wc" hidden>Cancel edit</button><div class="msg" id="wmsg"></div></div>'+
+    '<button class="gh" id="scb" type="button" style="margin-bottom:10px;padding:13px">📷 '+L("நோட்டை ஸ்கேன் பண்ணு","Scan note")+'</button><input type="file" id="scf" accept="image/*" hidden><div id="scm" class="mut" style="margin:0 2px 8px"></div><div id="scl"></div><button class="add" id="wa">Add work</button><button class="gh" id="wc" hidden>Cancel edit</button><div class="msg" id="wmsg"></div></div>'+
     '<div id="wl2"></div><div class="card"><h4>📄 Measurement Sheet PDF</h4><select id="sco"><option value="">'+L("அனைத்து கம்பெனிகள்","All companies")+'</option>'+AC.map(function(c){return '<option value="'+c.id+'">'+es(c.n)+'</option>'}).join("")+'</select><div class="r2"><input type="date" id="sf" aria-label="From date"><input type="date" id="st" aria-label="To date"></div>'+cf("cdiv","Division")+cf("cprj","Project Name")+cf("cwk","Worker name (optional, saved)")+
     '<details><summary>Representative / Approved by</summary>'+cf("crep","Representative name")+cf("cmob","Mobile No")+cf("capr","Approved by (name)")+'</details>'+
     '<button class="add" id="pb">⬇ Download Measurement Sheet</button><div class="msg" id="pmsg"></div></div></div>';
@@ -566,6 +566,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
       AC.forEach(function(c){c.w=(c.w||[]).filter(function(x){return x.workId!=r.id})});var ac=acById(co);if(ac){ac.w=ac.w||[];if(rt>0)ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.nt||r.t}) ;acv()}
       sv(WK,WL);clr();wkRef();msg("wmsg","Saved ✓")};
     g("wc").onclick=clr;
+    scInit();
     g("wl2").onclick=function(e){var b=e.target.closest("button");if(!b)return;
       if(b.dataset.e){var r=WL.filter(function(x){return x.id==b.dataset.e})[0];if(r)fill(r)}
       else if(b.dataset.d){if(b.dataset.s){var did=b.dataset.d;WL=WL.filter(function(x){return x.id!=did});AC.forEach(function(c){c.w=(c.w||[]).filter(function(x){return x.workId!=did})});acv();sv(WK,WL);wkRef()}
@@ -573,6 +574,55 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     g("pb").onclick=function(){var b=this,t=b.textContent;if(b.dataset.b)return;b.dataset.b=1;b.textContent="Preparing…";
       if(g("sf").value&&g("st").value&&g("sf").value>g("st").value){msg("pmsg",L("தேதி வரம்பை சரிபார்க்கவும்","Check date range"));delete b.dataset.b;b.textContent=t;return}mkPdf(g("sf").value,g("st").value,g("sco").value).then(function(){msg("pmsg","PDF ready ✓")},function(er){msg("pmsg",er&&er.code==="declined"?"Cancelled":er&&er.code==="nodl"?"PDF saving works in the app or the claude.ai viewer":"PDF failed ("+(er&&(er.code||er.message)||"?")+") — try again")}).then(function(){delete b.dataset.b;b.textContent=t})};
     wkRef()}
+  function scInit(){
+    var say=function(t){var e=g("scm");if(e)e.textContent=t};
+    g("scb").onclick=function(){
+      if(!GM.tk){say(L("முதல்ல செட்டிங்ஸ்-ல Gmail-ஐ இணைங்க (Gmail Auto Backup)","First link your Gmail in Settings (Gmail Auto Backup)"));return}
+      g("scf").click()};
+    g("scf").onchange=function(){
+      var f=this.files&&this.files[0];this.value="";if(!f)return;
+      var b=g("scb");b.disabled=true;say(L("படிக்கிறது… கொஞ்சம் காத்திருங்க","Reading… please wait"));
+      scImg(f).then(function(img){return gcall({a:"scan",email:GM.e,token:GM.tk,img:img})}).then(function(r){
+        if(!r||!r.ok){var er=r&&r.err;say(er==="token"?L("செட்டிங்ஸ்-ல Gmail-ஐ மறுபடி இணைங்க","Link your Gmail again in Settings"):er==="limit"?L("இன்றைய ஸ்கேன் லிமிட் (30) முடிஞ்சது","Today's scan limit (30) is over"):L("ஸ்கேன் ஆகல: ","Scan failed: ")+(er||"?"));return}
+        if(!r.rows||!r.rows.length){say(L("அளவுகள் எதுவும் தெரியல. தெளிவா போட்டோ எடுங்க","No measurements found. Take a clearer photo"));return}
+        say(L("நோட்டோட ஒப்பிட்டுப் பாருங்க. தப்பா இருந்தா திருத்துங்க","Compare with your note and correct any mistakes"));scShow(r.rows)
+      }).catch(function(){say(L("ஸ்கேன் ஆகல. Internet செக் பண்ணுங்க","Scan failed. Check internet"))}).then(function(){b.disabled=false})}}
+  function scImg(f){return new Promise(function(ok,no){
+    var u=URL.createObjectURL(f),i=new Image();
+    i.onload=function(){var k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.85).split(",")[1])};
+    i.onerror=function(){URL.revokeObjectURL(u);no(new Error("image"))};i.src=u})}
+  function scShow(rows){
+    var box=g("scl"),def=g("wd").value||td();
+    var opt=function(a,cur){return a.map(function(x){return '<option'+(x===cur?" selected":"")+'>'+es(x)+'</option>'}).join("")};
+    var type=function(t){t=String(t||"").toLowerCase().trim();var hit=t&&WT.filter(function(x){var y=x.toLowerCase();return y.indexOf(t)>=0||t.indexOf(y)>=0})[0];return hit||""};
+    var side=function(x){x=String(x||"").toUpperCase();var k=x==="LHS"?"left":x==="RHS"?"right":x==="BOTH"?"both":"";return (k&&SD.filter(function(y){return y.toLowerCase().indexOf(k)>=0})[0])||""};
+    var num=function(c,v2,ph){return '<input class="'+c+'" value="'+(+v2||"")+'" placeholder="'+ph+'" inputmode="decimal">'};
+    box.innerHTML=rows.map(function(r,i){
+      var t=type(r.work),d=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:def,m=+r.length>0&&+r.width>0?n2((+r.nos||1)*r.length*r.width):(+r.written_m2||"");
+      return '<div class="scr" data-w="'+(+r.written_m2||0)+'" style="border:1px solid #8886;border-radius:12px;padding:10px;margin-bottom:10px">'+
+      '<label><input type="checkbox" class="son" checked style="width:auto;margin:0 6px 0 0"><b>'+(i+1)+'. '+es(r.work||"")+'</b></label>'+
+      '<input type="date" class="sd" value="'+d+'"><select class="st"><option value="">'+L("வேலை வகையைத் தேர்வு செய்யுங்க","Choose work type")+'</option>'+opt(WT,t)+'</select>'+
+      '<select class="ss"><option value="">Side</option>'+opt(SD,side(r.side))+'</select><input class="sp" value="'+es(r.location||"")+'" placeholder="Location">'+
+      '<div class="r3">'+num("sn",r.nos||1,"Nos")+'<b>×</b>'+num("sl",r.length,"Length")+'<b>×</b>'+num("sw",r.width,"Width")+'</div>'+
+      '<input class="sm" value="'+m+'" placeholder="m²" inputmode="decimal"><div class="sx" style="color:#f59e0b"></div></div>'}).join("")+
+      '<button class="add" id="sca">'+L("டிக் பண்ணதை எல்லாம் சேர்","Add ticked rows")+'</button><button class="gh" id="scx" style="margin-bottom:10px">Cancel</button>';
+    var q=function(e,c){return e.querySelector("."+c)};
+    var chk=function(e){var w=+e.dataset.w,m=+q(e,"sm").value||0;q(e,"sx").textContent=w&&Math.abs(w-m)>0.05?"⚠️ "+L("நோட்டில் எழுதியது ","Written in note: ")+w+" m²":""};
+    var list=[].slice.call(box.querySelectorAll(".scr"));
+    list.forEach(function(e){chk(e);e.oninput=function(ev){var c=ev.target.className;if(c==="sn"||c==="sl"||c==="sw"){var l=+q(e,"sl").value,w=+q(e,"sw").value;q(e,"sm").value=l>0&&w>0?n2((+q(e,"sn").value||1)*l*w):""}chk(e)}});
+    var done=function(t){box.innerHTML="";g("scm").textContent=t};
+    g("scx").onclick=function(){done("")};
+    g("sca").onclick=function(){
+      var on=list.filter(function(e){return q(e,"son").checked});
+      if(!on.length){g("scm").textContent=L("ஒரு வரியையாவது டிக் பண்ணுங்க","Tick at least one row");return}
+      var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!q(e,"st").value})[0];
+      if(bad){g("scm").textContent=L("இந்த வரியில் வேலை வகை அல்லது m² இல்லை","This row needs a work type or m²");bad.scrollIntoView({block:"center"});return}
+      var co=g("wco").value,ac=acById(co),rt=+g("wrt").value||0,id=Date.now();
+      on.forEach(function(e,i){
+        var m=+q(e,"sm").value;
+        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value,sd:q(e,"ss").value,cf:"",ct:"",pl:q(e,"sp").value.trim(),nt:""};
+        WL.push(r);if(ac){ac.w=ac.w||[];if(rt>0)ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.t})}});
+      if(ac)acv();sv(WK,WL);wkRef();done(on.length+" "+L("வரிகள் சேர்ந்தது ✔","rows added ✔"))}}
   function msg(i,t){var e=g(i);if(!e)return;e.textContent=t;setTimeout(function(){if(e.textContent===t)e.textContent=""},3500)}
   function clr(){ED=null;["wn","wl","ww","wm","wrt","wam","wcf","wct","wp","wnote"].forEach(function(i){g(i).value=""});g("wsd").value="";g("wt").selectedIndex=0;g("wd").value=td();g("wco").value="";g("wa").textContent="Add work";g("wc").hidden=true}
   function fill(r){ED=r.id;g("wco").value=r.companyId||"";g("wrt").value=r.rate||"";g("wam").value=r.amount||n2((r.m2||0)*(r.rate||0));g("wd").value=r.d;g("wn").value=r.nos||"";g("wl").value=r.len||"";g("ww").value=r.wid||"";g("wm").value=r.m2;g("wt").value=r.t;g("wsd").value=r.sd||"";g("wcf").value=r.cf;g("wct").value=r.ct;g("wp").value=r.pl;g("wnote").value=r.nt;g("wa").textContent="Update work";g("wc").hidden=false;g("wd").scrollIntoView({block:"center"})}
