@@ -582,14 +582,14 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     g("scf").onchange=function(){
       var f=this.files&&this.files[0];this.value="";if(!f)return;
       var b=g("scb");b.disabled=true;say(L("படிக்கிறது… கொஞ்சம் காத்திருங்க","Reading… please wait"));
-      scImg(f).then(function(img){return gcall({a:"scan",email:GM.e,token:GM.tk,img:img})}).then(function(r){
+      scImg(f).then(function(img){var o={a:"scan",email:GM.e,token:GM.tk,img:img};return gcall(o).catch(function(){say(L("மறுபடி முயற்சிக்கிறது…","Trying again…"));return gcall(o)})}).then(function(r){
         if(!r||!r.ok){var er=r&&r.err;say(er==="token"?L("செட்டிங்ஸ்-ல Gmail-ஐ மறுபடி இணைங்க","Link your Gmail again in Settings"):er==="limit"?L("இன்றைய ஸ்கேன் லிமிட் (30) முடிஞ்சது","Today's scan limit (30) is over"):L("ஸ்கேன் ஆகல: ","Scan failed: ")+(er||"?"));return}
         if(!r.rows||!r.rows.length){say(L("அளவுகள் எதுவும் தெரியல. தெளிவா போட்டோ எடுங்க","No measurements found. Take a clearer photo"));return}
         say(L("நோட்டோட ஒப்பிட்டுப் பாருங்க. தப்பா இருந்தா திருத்துங்க","Compare with your note and correct any mistakes"));scShow(r.rows)
-      }).catch(function(){say(L("ஸ்கேன் ஆகல. Internet செக் பண்ணுங்க","Scan failed. Check internet"))}).then(function(){b.disabled=false})}}
+      }).catch(function(e){say(L("ஸ்கேன் ஆகல: ","Scan failed: ")+((e&&e.message)||"?"))}).then(function(){b.disabled=false})}}
   function scImg(f){return new Promise(function(ok,no){
     var u=URL.createObjectURL(f),i=new Image();
-    i.onload=function(){var k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.85).split(",")[1])};
+    i.onload=function(){var k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.72).split(",")[1])};
     i.onerror=function(){URL.revokeObjectURL(u);no(new Error("image"))};i.src=u})}
   function scShow(rows){
     var box=g("scl"),def=g("wd").value||td();
