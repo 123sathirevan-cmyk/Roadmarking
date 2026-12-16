@@ -599,7 +599,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var num=function(c,v2,ph){return '<input class="'+c+'" value="'+(+v2||"")+'" placeholder="'+ph+'" inputmode="decimal">'};
     box.innerHTML=rows.map(function(r,i){
       var t=type(r.work),d=/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:def,m=+r.length>0&&+r.width>0?n2((+r.nos||1)*r.length*r.width):(+r.written_m2||"");
-      return '<div class="scr" data-w="'+(+r.written_m2||0)+'" style="border:1px solid #8886;border-radius:12px;padding:10px;margin-bottom:10px">'+
+      return '<div class="scr" data-work="'+es(r.work||"")+'" data-w="'+(+r.written_m2||0)+'" style="border:1px solid #8886;border-radius:12px;padding:10px;margin-bottom:10px">'+
       '<label><input type="checkbox" class="son" checked style="width:auto;margin:0 6px 0 0"><b>'+(i+1)+'. '+es(r.work||"")+'</b></label>'+
       '<input type="date" class="sd" value="'+d+'"><select class="st"><option value="">'+L("வேலை வகையைத் தேர்வு செய்யுங்க","Choose work type")+'</option>'+opt(WT,t)+'</select>'+
       '<select class="ss"><option value="">Side</option>'+opt(SD,side(r.side))+'</select><input class="sp" value="'+es(r.location||"")+'" placeholder="Location">'+
@@ -623,12 +623,12 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var add=function(pdf){
       var on=list.filter(function(e){return q(e,"son").checked});
       if(!on.length){g("scm").textContent=L("ஒரு வரியையாவது டிக் பண்ணுங்க","Tick at least one row");return}
-      var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!(q(e,"st").value||g("wt").value)})[0];
+      var bad=on.filter(function(e){return !(+q(e,"sm").value>0)||!(q(e,"st").value||e.dataset.work)})[0];
       if(bad){g("scm").textContent=L("இந்த வரியில் வேலை வகை அல்லது m² இல்லை","This row needs a work type or m²");var x=q(bad,"sx");x.style.color="#f59e0b";x.textContent="⚠️ "+g("scm").textContent;bad.scrollIntoView({block:"center"});return}
       var co=g("wco").value,ac=acById(co),rt=+g("wrt").value||0,id=Date.now();
       on.forEach(function(e,i){
         var m=+q(e,"sm").value;
-        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value||g("wt").value,sd:q(e,"ss").value,cf:q(e,"scf2").value.trim(),ct:q(e,"sct2").value.trim(),pl:q(e,"sp").value.trim(),nt:""};
+        var r={id:id+i,companyId:co,rate:rt,amount:n2(m*rt),d:q(e,"sd").value||td(),nos:+q(e,"sn").value||0,len:+q(e,"sl").value||0,wid:+q(e,"sw").value||0,m2:n2(m),t:q(e,"st").value||e.dataset.work,sd:q(e,"ss").value,cf:q(e,"scf2").value.trim(),ct:q(e,"sct2").value.trim(),pl:q(e,"sp").value.trim(),nt:""};
         WL.push(r);if(ac){ac.w=ac.w||[];if(rt>0)ac.lr=rt;ac.w.push({id:r.id,workId:r.id,d:r.d,m2:r.m2,rt:rt,nt:r.t})}});
       if(ac)acv();sv(WK,WL);wkRef();done(on.length+" "+L("வரிகள் சேர்ந்தது ✔","rows added ✔"));
       var ids=on.map(function(e,i){return id+i});
@@ -654,26 +654,26 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     var F='"Noto Sans Tamil",system-ui,sans-serif';
     function tx(t,x,y,a,sz,mw){sz=sz||15;t=String(t==null?"":t);c.font="700 "+sz+"px "+F;while(mw&&c.measureText(t).width>mw&&sz>8){sz--;c.font="700 "+sz+"px "+F}c.textAlign=a||"left";c.textBaseline="middle";c.fillText(t,x,y)}
     function bx(a,b,y0,y1){c.lineWidth=1.5;c.strokeRect(a,y0,b-a,y1-y0)}
-    var Wd=[35,58,58,42,42,299,65,65,65,72,265],X=[28];Wd.forEach(function(w){X.push(X[X.length-1]+w)});
+    var Wd=[35,72,72,40,40,337,70,95,85,100,120],X=[28];Wd.forEach(function(w){X.push(X[X.length-1]+w)});
     c.lineWidth=2.5;c.strokeRect(28,28,1066,738);
     tx("MEASUREMENT SHEET",561,41,"center",17);if(company)tx("Company : "+company.n,760,119,"left",15,325);tx("Division : "+(CF.div||""),760,67,"left",15,325);
-    tx("Project Name : "+(CF.proj||""),38,67,"left",15,600);tx("Work : Road marking",38,93,"left");tx("Worker : "+(CF.wk||""),760,93,"left",15,325);var ds=rows.filter(Boolean).map(function(r){return r.d}).filter(function(d,i,a){return a.indexOf(d)===i}).sort();tx("Date : "+ds.map(fm).join(", "),38,119,"left",15,700);
+    tx("Project Name : "+(CF.proj||""),38,67,"left",15,600);tx("Work : Road marking",38,93,"left");tx("Worker : "+(CF.wk||""),760,93,"left",15,325);var ds=rows.filter(Boolean).map(function(r){return r.d}).filter(function(d,i,a){return a.indexOf(d)===i}).sort();tx("Date : "+(ds.length?fm(ds[ds.length-1]):""),38,119,"left",15,700);
     var y0=132,H=26,RH=26;
     [[0,1,0,2,"S.|No"],[1,3,0,1,"Chainage"],[3,5,0,1,"Side"],[5,6,0,2,"Work"],[6,7,0,2,"Nos"],[7,8,0,2,"Length|Mts."],[8,9,0,2,"Width|Mts."],[9,10,0,2,"m²"],[10,11,0,2,"Remarks"],[1,2,1,2,"From"],[2,3,1,2,"To"],[3,4,1,2,"Lhs"],[4,5,1,2,"Rhs"]].forEach(function(h){
       var a=X[h[0]],b=X[h[1]],ya=y0+h[2]*H,yb=y0+h[3]*H,L=h[4].split("|");bx(a,b,ya,yb);
-      L.forEach(function(t,i){tx(t,(a+b)/2,(ya+yb)/2+(i-(L.length-1)/2)*16,"center",14,b-a-6)})});
+      L.forEach(function(t,i){tx(t,(a+b)/2,(ya+yb)/2+(i-(L.length-1)/2)*16,"center",16,b-a-6)})});
     var ys=y0+2*H,sm=0;
     for(var i=0;i<16;i++){var r=rows[i],y=ys+i*RH,k=pg*16+i+1,cells;
       if(r){sm+=r.m2;var s=r.sd||"",bo=/both/i.test(s),lf=bo||/left/i.test(s),rt=bo||/right/i.test(s);
         cells=[k,r.cf,r.ct,lf?"✓":"",rt?"✓":"",r.t+(r.pl?" – "+r.pl:""),r.nos||"",r.len||"",r.wid||"",n2(r.m2),(/middle/i.test(s)?"Mid. ":"")+(r.nt||"")]}
       else cells=[k,"","","","","","","","","",""];
-      cells.forEach(function(t,j){bx(X[j],X[j+1],y,y+RH);var l=j===5||j===10,mw=Wd[j]-10;
-        if(j===10&&t){c.font="700 14px "+F;if(c.measureText(String(t)).width>mw){
+      cells.forEach(function(t,j){bx(X[j],X[j+1],y,y+RH);var l=j===10,mw=Wd[j]-10;
+        if(j===10&&t){c.font="700 17px "+F;if(c.measureText(String(t)).width>mw){
           var s2=String(t),w2=s2.split(" "),a1="",i2=0,rest="";c.font="700 11px "+F;
           while(i2<w2.length&&c.measureText((a1?a1+" ":"")+w2[i2]).width<=mw){a1=(a1?a1+" ":"")+w2[i2];i2++}
           if(!a1){var k2=0;while(k2<s2.length&&c.measureText(s2.slice(0,k2+1)).width<=mw)k2++;a1=s2.slice(0,k2);rest=s2.slice(k2)}else rest=w2.slice(i2).join(" ");
           tx(a1,X[j]+5,y+8,"left",11,mw);tx(rest,X[j]+5,y+19,"left",11,mw);return}}
-        tx(t,l?X[j]+5:(X[j]+X[j+1])/2,y+RH/2,l?"left":"center",14,mw)})}
+        tx(t,l?X[j]+5:(X[j]+X[j+1])/2,y+RH/2,l?"left":"center",17,mw)})}
     var yt=ys+16*RH;
     function tot(y,lb,val){bx(X[0],X[9],y,y+RH);bx(X[9],X[10],y,y+RH);bx(X[10],X[11],y,y+RH);tx(lb,X[9]-8,y+RH/2,"right");tx(n2(val),(X[9]+X[10])/2,y+RH/2,"center")}
     tot(yt,"TOTAL",sm);var ye=yt+RH;if(np>1&&pg===np-1){tot(ye,"PERIOD TOTAL",dq);ye+=RH}
