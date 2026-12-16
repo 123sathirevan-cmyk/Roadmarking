@@ -116,10 +116,29 @@ h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .src{color:var(--mut);font-size:.76rem;margin:2px 0 8px}a.gl{display:block;text-align:center;text-decoration:none;color:var(--ink);border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:10px;font:600 .85rem var(--ff);margin-bottom:10px}
 .sr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}.sr:first-of-type{border-top:0}.sr .rt{text-align:right}.sr b{font-size:1rem}
 .addic{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f4f1ea;background:var(--tc);color:var(--tt);font:800 1.7rem/1 var(--ff);cursor:pointer;padding:0}
+/* settings + light theme */
+.home h1{color:#f6f2e7}
+:root[data-theme="light"]{--bg1:#f4efe3;--bg2:#e8e0cc;--ink:#211d14;--mut:#6a6352;--panel:#fbf8ef;--panel2:#efe8d4;color-scheme:light}
+:root[data-theme="light"] .wk input,:root[data-theme="light"] .wk select,:root[data-theme="light"] .wk textarea{border-color:rgba(0,0,0,.25)}
+:root[data-theme="light"] .gh,:root[data-theme="light"] .tabs button,:root[data-theme="light"] .chips button,:root[data-theme="light"] a.gl{border-color:rgba(0,0,0,.28)}
+:root[data-theme="light"] .tabs button.on,:root[data-theme="light"] .gh.sel{border-color:var(--tc)}
+:root[data-theme="light"] .sr{border-top-color:rgba(0,0,0,.12)}
+:root[data-theme="light"] .big{color:#8a5a00}
+:root[data-theme="light"] .msg{color:#8a5a00}
+.lg.stb{right:auto;left:12px;font-size:1rem;padding:5px 12px}
+body.vo .stb{display:none}
+.sw{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 6px}
+.swb{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(128,128,128,.5)}
+.swb.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel2),0 0 0 4px var(--ink)}
+.st small{display:block;color:var(--mut);margin:-4px 2px 10px;font-size:.78rem}
+.st label{display:block;margin:6px 2px 6px;font-weight:800;font-size:.9rem}
+.st .gh{margin-bottom:10px;padding:12px 14px}
+.st .cr{text-align:center}.st .cr b{display:block;font-size:1.6rem;color:var(--tc);margin:2px 0 12px}
 </style>
 </head>
 <body>
 <button class="lg" id="lg" aria-label="Language"></button>
+<button class="lg stb" id="stb" aria-label="Settings">⚙️</button>
 <canvas id="bgc" aria-hidden="true"></canvas>
 <main class="home">
   <img src="logo.png" alt="திருவள்ளூர் ரோட் மார்க்கிங் லோகோ" style="width:min(34vw,150px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:26px;border:3px solid #f2b705;box-shadow:0 5px 18px rgba(0,0,0,.45)">
@@ -168,6 +187,7 @@ try{Object.defineProperty(window,"AndroidApp",{configurable:true,get:function(){
 <script>
 (function(){
   var S={
+    settings:{t:"செட்டிங்ஸ்",i:"⚙️",c:"#546e7a",k:"#ffffff",s:[],e:"",b:""},
     guide:{t:"வழிகாட்டி",i:"📘",c:"#6a4bc4",k:"#ffffff",s:[],e:"",b:""},
     work:{t:"வேலை",i:"🚧",c:"#f2b705",k:"#1b1500",s:[["இன்று","0"],["இந்த மாதம்","0"],["மொத்த மீட்டர்","0"]],e:"இன்னும் வேலை பதிவு இல்லை",b:"புதிய வேலை சேர்"},
     attendance:{t:"வருகை",i:"🧑‍🔧",c:"#1f9d62",k:"#ffffff",s:[["இன்று வந்தவர்","0"],["வராதவர்","0"],["மொத்த ஆட்கள்","0"]],e:"இன்று வருகை பதிவு இல்லை",b:"வருகை பதிவு செய்"},
@@ -180,6 +200,10 @@ try{Object.defineProperty(window,"AndroidApp",{configurable:true,get:function(){
   function ld(k,d){try{var x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}}
   function sv(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}
   var WL=ld(WK,[]),CF=ld(WC,{});
+  var SETK="rm_set_v1",SET=ld(SETK,{}),GMK="rm_gm_v1",GM=ld(GMK,{}),DWT=WT.slice(),DSD=SD.slice(),T0=document.title,
+      APPV="1.1",
+      GURL="https://script.google.com/macros/s/AKfycbz1xUbbUyWiNmv1TKn6cUb2RVJ5VbV9KLPZRjUDcFqyTiqUebvOiQANVJgAG-GvSGCl/exec";
+  if(SET.wt&&SET.wt.length)WT=SET.wt;if(SET.sd&&SET.sd.length)SD=SET.sd;
   var DLP=null;try{if(window.claude&&claude.use)DLP=claude.use("downloads").then(function(d){DL=d},function(){})}catch(e){}
   async function getDL(){if(!DL&&DLP){try{await DLP}catch(e){}}return DL}
   function g(i){return document.getElementById(i)}
@@ -194,7 +218,7 @@ try{Object.defineProperty(window,"AndroidApp",{configurable:true,get:function(){
   function L(a,b){return LG==="en"?b:a}
   function applyLang(){document.documentElement.lang=LG==="en"?"en":"ta";
     document.querySelectorAll(".home h1,.sub,.hub b,.hub span,.btn em,.hint,#wel h3,#wel p,#go").forEach(function(e){if(!e.dataset.ta)e.dataset.ta=e.textContent;e.textContent=X(e.dataset.ta)});
-    g("lg").textContent=LG==="en"?"தமிழ்":"EN";var n=location.hash.slice(1);if(S[n])draw(n)}
+    g("lg").textContent=LG==="en"?"தமிழ்":"EN";stName();var n=location.hash.slice(1);if(S[n])draw(n)}
   /* staff attendance + salary + account closing */
   var AK="rm_staff_v1",ST=ld(AK,[]),AT="att",AD=null;
   function m(x){return "₹"+Math.round(x*100)/100}
@@ -616,9 +640,108 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
     if(await getDL()){await DL.save({filename:fn,data:pdf});return}
     throw {code:"nodl"}}
   var v=document.getElementById("view"),pt=null;
+  /* ===== Settings: theme, text size, app name, lists, backup, Gmail backup ===== */
+  function ssv(){sv(SETK,SET)}
+  function stTxt(h){var n=parseInt(h.slice(1),16),r=n>>16,q=(n>>8)&255,b=n&255;return (r*299+q*587+b*114)/1000>150?"#1b1500":"#ffffff"}
+  var MQ=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
+  function stApply(){
+    var m=SET.mode||"dark",t=m==="auto"?(MQ&&MQ.matches?"light":"dark"):m,r=document.documentElement;
+    r.setAttribute("data-theme",t);r.style.fontSize=(SET.fs||100)+"%";
+    if(SET.ac)r.style.setProperty("--line",SET.ac);else r.style.removeProperty("--line");
+    stName()}
+  function stName(){var h=document.querySelector(".home h1");if(SET.nm){if(h)h.textContent=SET.nm;document.title=SET.nm}else document.title=T0}
+  if(MQ){var mqf=function(){if((SET.mode||"dark")==="auto")stApply()};if(MQ.addEventListener)MQ.addEventListener("change",mqf);else if(MQ.addListener)MQ.addListener(mqf)}
+  function bkData(){var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("rm_")===0&&k!==GMK)d[k]=localStorage.getItem(k)}}catch(e){}
+    return JSON.stringify({app:"thiruvallur-road-marking",v:1,t:new Date().toISOString(),d:d})}
+  function bkApply(txt){
+    var o=JSON.parse(String(txt).trim());if(!o||o.app!=="thiruvallur-road-marking"||!o.d||typeof o.d!=="object")throw new Error("bad");
+    var ks=[],i;for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("rm_")===0&&k!==GMK)ks.push(k)}
+    ks.forEach(function(k){localStorage.removeItem(k)});
+    Object.keys(o.d).forEach(function(k){if(k.indexOf("rm_")===0&&k!==GMK&&typeof o.d[k]==="string")localStorage.setItem(k,o.d[k])})}
+  async function cpy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(z){}a.remove();return ok}}
+  function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+  function gcall(o){return fetch(GURL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+  async function gmBackup(force){
+    if(!GM.tk)return{ok:false};
+    var d=bkData(),h=hsh(JSON.stringify(JSON.parse(d).d));
+    if(!force&&h===GM.h)return{ok:true,skip:true};
+    var r=await gcall({a:"backup",e:GM.e,tk:GM.tk,data:d});
+    if(r&&r.ok){GM.t=Date.now();GM.h=h;sv(GMK,GM)}else if(r&&r.err==="auth"){GM={};sv(GMK,GM)}
+    return r}
+  function gmAuto(){if(!GM.tk||Date.now()-(GM.t||0)<6*36e5)return;gmBackup(false).catch(function(){})}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)gmAuto()});
+  setTimeout(gmAuto,8000);
+  function stDraw(){
+    var sy=v.scrollTop,sw=["","#b45309","#1d4ed8","#15803d","#7e22ce","#b91c1c","#0f766e","#be185d","#334155"];
+    var op=function(id,cur,a){return '<select id="'+id+'">'+a.map(function(o){return '<option value="'+o[0]+'"'+(String(cur)===String(o[0])?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'};
+    var lk=!!GM.tk,tm=GM.t?new Date(GM.t).toLocaleString():"-";
+    v.innerHTML='<div class="top"><button class="back" id="bk" aria-label="Back">←</button><i>⚙️</i><h2>'+L("செட்டிங்ஸ்","Settings")+'</h2></div><div class="in wk st">'+
+    '<div class="card"><h4>🎨 '+L("தீம் நிறம்","Theme color")+'</h4><div class="sw">'+sw.map(function(c){
+      var bg=c||"conic-gradient(#f2b705,#1f9d62,#2a6fdb,#8a4b22,#d32f2f,#6a4bc4,#f2b705)";
+      return '<button class="swb'+((SET.ac||"")===c?" on":"")+'" data-c="'+c+'" style="background:'+bg+'" aria-label="'+(c||"Default")+'"></button>'}).join("")+'</div>'+
+    '<small>'+L("முதல் வட்டம் = ஒவ்வொரு பகுதிக்கும் அதன் சொந்த நிறம்","First circle = each section keeps its own color")+'</small>'+
+    '<label>'+L("வெளிச்சம் / இருட்டு","Light / dark mode")+'</label>'+op("stm",SET.mode||"dark",[["auto",L("தானாக","Auto")],["light",L("வெளிச்சம்","Light")],["dark",L("இருட்டு","Dark")]])+
+    '<label>'+L("எழுத்து அளவு","Text size")+'</label>'+op("stf",SET.fs||100,[[90,L("சிறியது","Small")],[100,L("சாதாரணம்","Normal")],[115,L("பெரியது","Large")],[130,L("மிகப் பெரியது","Extra large")]])+
+    '<label>'+L("ஆப் பெயர்","App name")+'</label><input id="stn" maxlength="60" placeholder="'+L("காலியாக விட்டால் இயல்பு பெயர்","Leave empty for default")+'" value="'+es(SET.nm||"")+'"></div>'+
+    '<div class="card"><h4>📝 '+L("உங்கள் லிஸ்ட்கள் (ஒரு வரிக்கு ஒன்று)","Your lists (one per line)")+'</h4>'+
+    '<label>'+L("வேலை வகைகள்","Work types")+'</label><textarea id="stw" rows="6">'+es(WT.join("\n"))+'</textarea>'+
+    '<label>'+L("பக்கங்கள்","Sides")+'</label><textarea id="sts" rows="5">'+es(SD.join("\n"))+'</textarea>'+
+    '<button class="add" id="stl">'+L("லிஸ்ட்களை சேமி","Save lists")+'</button><button class="gh" id="str">'+L("இயல்பு லிஸ்ட்டுக்கு மாற்று","Reset lists to default")+'</button><div class="msg" id="stm1"></div></div>'+
+    '<div class="card"><h4>🛟 '+L("பேக்கப் (டேட்டாவை பாதுகாக்க)","Backup (protect your data)")+'</h4>'+
+    '<button class="gh" id="stc">'+L("பேக்கப் காபி","Copy backup")+'</button>'+
+    (window.AndroidApp?'<button class="gh" id="stsh">'+L("பேக்கப் ஃபைல் ஷேர்","Share backup file")+'</button>':'')+
+    '<textarea id="stp" rows="4" placeholder="'+L("பேக்கப் டெக்ஸ்டை இங்கே பேஸ்ட் பண்ணுங்க","Paste backup text here")+'"></textarea>'+
+    '<button class="gh" id="stre">'+L("ரீஸ்டோர்","Restore")+'</button><div class="msg" id="stm2"></div></div>'+
+    '<div class="card"><h4>☁️ Gmail Auto Backup</h4>'+
+    (lk?'<div class="mut" style="margin-bottom:10px">✅ '+L("இணைக்கப்பட்டது: ","Linked: ")+'<b>'+es(GM.e)+'</b><br>'+L("கடைசி பேக்கப்: ","Last backup: ")+es(tm)+'</div>'+
+        '<small>'+L("டேட்டா மாறினால் தானாக (6 மணி நேரத்துக்கு ஒரு முறை) உங்க Gmail-க்கு பேக்கப் போகும்.","When data changes, a backup is mailed to your Gmail automatically (at most every 6 hours).")+'</small>'+
+        '<button class="add" id="gnow">'+L("இப்பவே பேக்கப் எடு","Backup now")+'</button><button class="gh" id="grs">'+L("கடைசி பேக்கப்பை ரீஸ்டோர்","Restore latest backup")+'</button><button class="gh" id="gun">'+L("இணைப்பை நீக்கு","Unlink")+'</button>'
+      :'<input id="gem" type="email" inputmode="email" autocomplete="email" placeholder="'+L("உங்கள் Gmail ID","Your Gmail ID")+'" value="'+es(GM.pe||"")+'"><button class="gh" id="gsd">1) '+L("கோட் அனுப்பு","Send code")+'</button>'+
+        '<input id="gcd" inputmode="numeric" maxlength="6" placeholder="'+L("Gmail-ல வந்த 6 இலக்க கோட்","6-digit code from your email")+'"><button class="gh" id="gvf">2) '+L("சரிபார்","Verify")+'</button>')+
+    '<div class="msg" id="gmsg"></div></div>'+
+    '<div class="card cr"><div class="mut">This app was made by</div><b>Created by Jack</b><a class="gl" target="_blank" rel="noopener" href="https://www.instagram.com/igljack1m">📷 Instagram: @igljack1m</a><div class="mut">v'+APPV+'</div></div></div>';
+    var gm=function(t){g("gmsg").textContent=t},m1=function(id,t){g(id).textContent=t};
+    g("bk").onclick=function(){location.hash=""};
+    v.querySelector(".sw").onclick=function(e){var b=e.target.closest(".swb");if(!b)return;SET.ac=b.dataset.c||"";if(!SET.ac)delete SET.ac;ssv();stApply();draw("settings")};
+    g("stm").onchange=function(){SET.mode=this.value;ssv();stApply()};
+    g("stf").onchange=function(){SET.fs=+this.value;ssv();stApply()};
+    g("stn").oninput=function(){var t=this.value.trim();if(t)SET.nm=t;else delete SET.nm;ssv();stName()};
+    g("stl").onclick=function(){
+      var a=function(id){return g(id).value.split("\n").map(function(x){return x.trim()}).filter(Boolean)},w=a("stw"),s2=a("sts");
+      if(!w.length||!s2.length){m1("stm1",L("லிஸ்ட் காலியா இருக்கக்கூடாது","Lists cannot be empty"));return}
+      SET.wt=w;SET.sd=s2;ssv();WT=w;SD=s2;m1("stm1",L("சேமிக்கப்பட்டது ✔","Saved ✔"))};
+    g("str").onclick=function(){if(!confirm(L("லிஸ்ட்களை இயல்புக்கு மாற்றவா?","Reset lists to default?")))return;delete SET.wt;delete SET.sd;ssv();WT=DWT.slice();SD=DSD.slice();stDraw()};
+    g("stc").onclick=async function(){var ok=await cpy(bkData());m1("stm2",ok?L("பேக்கப் காபி ஆனது ✔ — எங்காவது பத்திரமா சேவ் பண்ணுங்க","Backup copied ✔ — keep it somewhere safe"):L("காபி ஆகல — Share பயன்படுத்துங்க","Copy failed"))};
+    if(g("stsh"))g("stsh").onclick=function(){var t=bkData(),b64=btoa(unescape(encodeURIComponent(t))),d=td();AndroidApp.savePdf("road-marking-backup-"+d+".json",b64)};
+    g("stre").onclick=function(){
+      var t=g("stp").value;if(!t.trim()){m1("stm2",L("முதல்ல பேக்கப் டெக்ஸ்டை பேஸ்ட் பண்ணுங்க","Paste the backup text first"));return}
+      try{JSON.parse(t.trim())}catch(e){m1("stm2",L("இது சரியான பேக்கப் இல்ல","This is not a valid backup"));return}
+      if(!confirm(L("இப்போ இருக்கிற எல்லா டேட்டாவும் அழிஞ்சு, பேக்கப் டேட்டா வரும். தொடரவா?","All current data will be replaced by the backup. Continue?")))return;
+      try{bkApply(t)}catch(e){m1("stm2",L("இது இந்த ஆப்போட பேக்கப் இல்ல","This is not a backup of this app"));return}
+      location.hash="";location.reload()};
+    var em=function(){var e=(g("gem").value||"").trim().toLowerCase();if(e&&e.indexOf("@")<0)e+="@gmail.com";return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)?e:""};
+    var er=function(){gm(L("Script பதில் தரல — இணையம் அல்லது Script update சரிபார்","No reply from the script — check internet / script update"))};
+    if(g("gsd")){
+      g("gsd").onclick=async function(){var e=em();if(!e){gm(L("சரியான Gmail ID போடுங்க","Enter a valid Gmail ID"));return}
+        gm(L("அனுப்புகிறது…","Sending…"));try{var r=await gcall({a:"code",e:e});if(r&&r.ok){GM.pe=e;gm(L("கோட் அனுப்பப்பட்டது — Gmail Inbox / Spam பாருங்க","Code sent — check Gmail inbox / spam"))}else gm((r&&r.err)||"Error")}catch(x){er()}};
+      g("gvf").onclick=async function(){var e=em(),c=(g("gcd").value||"").trim();if(!e||c.length!==6){gm(L("Gmail ID மற்றும் 6 இலக்க கோட் போடுங்க","Enter Gmail ID and the 6-digit code"));return}
+        gm(L("சரிபார்க்கிறது…","Verifying…"));try{var r=await gcall({a:"verify",e:e,c:c});
+          if(r&&r.ok&&r.tk){GM={e:e,tk:r.tk};sv(GMK,GM);gm(L("இணைக்கப்பட்டது ✔ — முதல் பேக்கப் எடுக்கிறது…","Linked ✔ — taking first backup…"));
+            try{await gmBackup(true)}catch(z){}stDraw()}else gm((r&&r.err)||"Error")}catch(x){er()}}}
+    if(g("gnow")){
+      g("gnow").onclick=async function(){gm(L("பேக்கப் எடுக்கிறது…","Backing up…"));try{var r=await gmBackup(true);if(r&&r.ok){stDraw();gm(L("பேக்கப் Gmail-க்கு அனுப்பப்பட்டது ✔","Backup mailed to Gmail ✔"))}else{gm((r&&r.err)||"Error");if(r&&r.err==="auth")stDraw()}}catch(x){er()}};
+      g("grs").onclick=async function(){if(!confirm(L("கடைசி Gmail பேக்கப்பை ரீஸ்டோர் பண்ணவா? இப்போ இருக்கிற டேட்டா மாறும்.","Restore the latest backup? Current data will be replaced.")))return;
+        gm(L("எடுக்கிறது…","Fetching…"));try{var r=await gcall({a:"restore",e:GM.e,tk:GM.tk});if(r&&r.ok&&r.data){bkApply(r.data);location.hash="";location.reload()}else gm((r&&r.err)||L("பேக்கப் இல்ல","No backup found"))}catch(x){er()}};
+      g("gun").onclick=function(){if(!confirm(L("Gmail இணைப்பை நீக்கவா?","Unlink Gmail?")))return;GM={};sv(GMK,GM);stDraw()}}
+    v.scrollTop=sy}
+  g("stb").onclick=function(){var r=this.getBoundingClientRect();pt={x:r.left+r.width/2,y:r.top+r.height/2};document.getElementById("wel").hidden=true;location.hash="settings"};
+  stApply();
+
   function draw(n){
     var d=S[n];
     v.style.setProperty("--tc",d.c);v.style.setProperty("--tt",d.k);
+    if(SET.ac){v.style.setProperty("--tc",SET.ac);v.style.setProperty("--tt",stTxt(SET.ac))}
+    if(n==="settings"){stDraw();return}
     if(n==="work"){wkDraw();return}
     if(n==="attendance"){atDraw();return}
     if(n==="guide"){gdDraw();return}
@@ -632,6 +755,7 @@ var GC=[["centre", "centre line சென்டர் லைன் நடுக�
   }
   function route(){
     var n=location.hash.slice(1);
+    document.body.classList.toggle("vo",!!S[n]);
     if(S[n]){
       v.scrollTop=0;draw(n);
       var x=pt?pt.x:innerWidth/2,y=pt?pt.y:innerHeight/2;
