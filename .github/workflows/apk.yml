@@ -33,6 +33,9 @@ jobs:
           sed -i 's/versionCode 1$/versionCode 20/; s/versionName "1.0"/versionName "14.0"/' android/app/build.gradle
           grep -n version android/app/build.gradle
           sed -i '/android:roundIcon/!s/android:icon="@mipmap\/ic_launcher"/android:icon="@mipmap\/ic_launcher" android:roundIcon="@mipmap\/ic_launcher_round"/' android/app/src/main/AndroidManifest.xml
+      - name: Pin library version
+        run: |
+          echo "allprojects { configurations.all { resolutionStrategy { force 'androidx.browser:browser:1.8.0' } } }" >> android/build.gradle
       - name: Build APK
         run: |
           cd android
