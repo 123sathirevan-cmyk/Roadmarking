@@ -5,62 +5,40 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Get code
-        uses: actions/checkout@v4
-
-      - name: Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Java
-        uses: actions/setup-java@v4
+          node-version: 22
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Put web files in www
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-          cp logo.png www/logo.png
-          if [ -d guide ]; then cp -r guide www/guide; fi
-
+          java-version: 21
+      - name: Unpack project
+        run: unzip -o project.zip
       - name: Create Android project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
-          npx cap init "Thiruvallur Road Marking" com.thiruvallur.roadmarking --web-dir=www
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capgo/capacitor-social-login@7
+          npx cap init "Thiruvallur Road Marking" com.thiruvallur.roadmarking.photo --web-dir=www
           npx cap add android
-
-      - name: Set app icon
+      - name: Add app code, icon, version
         run: |
-          unzip -o icons.zip -d icons_tmp
-          find android/app/src/main/res -name 'ic_launcher*.webp' -delete
-          cp -r icons_tmp/res/. android/app/src/main/res/
-
+          cp MainActivity.java android/app/src/main/java/com/thiruvallur/roadmarking/photo/MainActivity.java
+          find android/app/src/main/res -name 'ic_launcher*' -delete
+          cp -r res/. android/app/src/main/res/
+          sed -i 's/versionCode 1$/versionCode 20/; s/versionName "1.0"/versionName "14.0"/' android/app/build.gradle
+          grep -n version android/app/build.gradle
+          sed -i '/android:roundIcon/!s/android:icon="@mipmap\/ic_launcher"/android:icon="@mipmap\/ic_launcher" android:roundIcon="@mipmap\/ic_launcher_round"/' android/app/src/main/AndroidManifest.xml
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Save APK as download
-        uses: actions/upload-artifact@v4
+          ./gradlew assembleRelease
+      - uses: actions/upload-artifact@v4
         with:
-          name: road-marking-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Publish APK in Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-${{ github.run_number }}
-          name: APK build ${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          name: road-marking-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
