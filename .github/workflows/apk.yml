@@ -30,7 +30,7 @@ jobs:
           cp MainActivity.java android/app/src/main/java/com/thiruvallur/roadmarking/photo/MainActivity.java
           find android/app/src/main/res -name 'ic_launcher*' -delete
           cp -r res/. android/app/src/main/res/
-          sed -i 's/versionCode 1$/versionCode 28/; s/versionName "1.0"/versionName "14.8"/' android/app/build.gradle
+          sed -i 's/versionCode 1$/versionCode 29/; s/versionName "1.0"/versionName "14.9"/' android/app/build.gradle
           grep -n version android/app/build.gradle
       - name: Pin library version
         run: |
